@@ -41,8 +41,8 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f8fafc; /* slate-50 */
-      color: #0f172a; /* slate-900 */
+      background-color: #f8fafc;
+      color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -53,9 +53,9 @@
       scrollbar-width: none;
     }
     @keyframes scanline {
-      0% { transform: translateY(0%); opacity: 0.2; }
-      50% { opacity: 0.9; }
-      100% { transform: translateY(100%); opacity: 0.2; }
+      0% { transform: translateY(0%); opacity: 0.25; }
+      50% { opacity: 0.95; }
+      100% { transform: translateY(100%); opacity: 0.25; }
     }
     .scan-overlay {
       animation: scanline 1.8s ease-in-out infinite alternate;
@@ -64,7 +64,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-28 sm:pb-10">
 
-  <!-- Top Header -->
+  <!-- Clean Sticky Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
@@ -83,21 +83,24 @@
 
       <!-- Desktop/Tablet Top Nav -->
       <nav class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl">
-        <button onclick="switchTab('capture')" data-tab="capture" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+        <button onclick="switchTab('capture')" data-tab="capture" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm cursor-pointer">
           Entry
         </button>
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
           Budget
         </button>
-        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
           Vault
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+          Settings
         </button>
       </nav>
 
-      <!-- AI Key & Settings Status Pill -->
-      <button type="button" onclick="openSettingsModal()" id="headerSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
+      <!-- AI Key Status Pill -->
+      <button type="button" onclick="switchTab('settings')" id="headerSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
         <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-        <span id="aiHeaderBadgeText">Setup AI Key</span>
+        <span id="aiHeaderBadgeText">Setup AI</span>
         <i data-lucide="settings" class="w-3.5 h-3.5 opacity-75"></i>
       </button>
     </div>
@@ -105,27 +108,6 @@
 
   <!-- Toast Notification Banner -->
   <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
-        <!-- Quick Period Switch Pills (This Month | Last Month | All Time) -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/70 border border-slate-200/80">
-          <button type="button" onclick="setPeriodMode('THIS_MONTH')" data-period="THIS_MONTH"
-            class="period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all bg-white text-emerald-700 shadow-2xs cursor-pointer">
-            This Month
-          </button>
-          <button type="button" onclick="setPeriodMode('LAST_MONTH')" data-period="LAST_MONTH"
-            class="period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
-            Last Month
-          </button>
-          <button type="button" onclick="setPeriodMode('ALL_TIME')" data-period="ALL_TIME"
-            class="period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
-            All Time
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Toast Notification Banner -->
-  <div id="toastContainer" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
     <div id="toastBox" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
       <i id="toastIcon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
       <span id="toastMessage">Saved successfully!</span>
@@ -135,42 +117,42 @@
   <!-- Main Content Container -->
   <main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-5">
 
-    <!-- ==================== TAB 1: CAPTURE ==================== -->
+    <!-- ==================== TAB 1: ENTRY / CAPTURE ==================== -->
     <section id="tab-capture" class="tab-view space-y-5">
 
-      <!-- Missing API Key Prompt Banner (Shown when key is empty) -->
+      <!-- Missing API Key Prompt Banner -->
       <div id="missingKeyCallout" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 flex items-start justify-between gap-3">
         <div class="flex items-start gap-3">
           <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
             <i data-lucide="key-round" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-xs font-bold text-amber-900">Enable AI Receipt Auto-Fill</h3>
+            <h3 class="text-xs font-bold text-amber-900">Enable AI Receipt & PDF Auto-Fill</h3>
             <p class="text-[11px] text-amber-800/90 mt-0.5 leading-relaxed">
-              Paste your free Google AI Studio key once to auto-read receipts. You can still type expenses manually anytime.
+              Paste your free Google AI Studio key once to auto-read photos & utility PDFs. You can also enter expenses manually anytime.
             </p>
           </div>
         </div>
-        <button type="button" onclick="openSettingsModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
+        <button type="button" onclick="switchTab('settings')" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
           Paste Key
         </button>
       </div>
 
-      <!-- Hero Snap / Upload Card -->
+      <!-- Hero Snap / Upload Photo or PDF Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Record Expense</h2>
-            <p class="text-xs text-slate-500">Snap a receipt for instant AI extraction or enter manually</p>
+            <p class="text-xs text-slate-500">Snap a receipt, upload a PDF utility bill, or enter manually</p>
           </div>
           <span id="captureAiPill" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60">
             <i data-lucide="sparkles" class="w-3 h-3"></i> Manual Mode
           </span>
         </div>
 
-        <!-- Hidden File Inputs -->
-        <input type="file" id="receiptFileInput" accept="image/*" capture="environment" class="hidden" />
-        <input type="file" id="receiptGalleryInput" accept="image/*" class="hidden" />
+        <!-- Hidden File Inputs (Supports Camera + Image/PDF Gallery) -->
+        <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="receiptFileInput" accept="image/*,application/pdf" class="hidden" />
 
         <!-- Primary Action Buttons -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -184,24 +166,38 @@
             </div>
           </button>
 
-          <button type="button" onclick="triggerGallery()" class="flex items-center justify-center gap-3 bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-800 font-semibold py-4 px-5 rounded-2xl border border-slate-200/80 transition-all cursor-pointer">
-            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-600 shadow-2xs">
-              <i data-lucide="image-plus" class="w-5 h-5"></i>
+          <button type="button" onclick="triggerFileUpload()" class="flex items-center justify-center gap-3 bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-800 font-semibold py-4 px-5 rounded-2xl border border-slate-200/80 transition-all cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-700 shadow-2xs">
+              <i data-lucide="file-up" class="w-5 h-5"></i>
             </div>
             <div class="text-left">
-              <div class="text-sm font-bold leading-tight">Upload Photo</div>
-              <div class="text-[11px] text-slate-500 font-normal">Gallery / TNG Screenshot</div>
+              <div class="text-sm font-bold leading-tight">Upload Photo / PDF</div>
+              <div class="text-[11px] text-slate-500 font-normal">Gallery, TNG or Utility PDF</div>
             </div>
           </button>
         </div>
 
-        <!-- Receipt Preview & AI Scanning Status -->
+        <!-- Receipt Image OR PDF Preview & AI Scanning Status -->
         <div id="receiptPreviewWrapper" class="hidden mt-5 pt-5 border-t border-slate-100">
           <div class="flex items-start gap-4">
-            <div class="relative w-24 h-32 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+            <!-- Image Preview Box -->
+            <div id="imagePreviewBox" class="relative w-24 h-32 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
               <img id="receiptThumbnailImg" src="" alt="Receipt preview" class="w-full h-full object-cover" />
-              <div id="scanningBeam" class="hidden absolute inset-0 bg-gradient-to-b from-transparent via-emerald-400/40 to-transparent h-1/2 w-full scan-overlay pointer-events-none"></div>
-              <button type="button" onclick="clearReceiptImage()" title="Remove image" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors cursor-pointer">
+              <div id="scanningBeam" class="hidden absolute inset-0 bg-gradient-to-b from-transparent via-emerald-400/45 to-transparent h-1/2 w-full scan-overlay pointer-events-none"></div>
+              <button type="button" onclick="clearAttachment()" title="Remove attachment" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- PDF Preview Badge Box -->
+            <div id="pdfPreviewBox" class="hidden relative w-24 h-32 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col items-center justify-center p-2 text-center shrink-0">
+              <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center mb-1.5 shadow-2xs">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">PDF BILL</span>
+              <span id="pdfFileNameLabel" class="text-[10px] font-medium text-slate-700 line-clamp-2 break-all mt-0.5 leading-tight">bill.pdf</span>
+              <span id="pdfFileSizeLabel" class="text-[9px] text-slate-400 mt-0.5">0 KB</span>
+              <button type="button" onclick="clearAttachment()" title="Remove PDF" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors cursor-pointer">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -209,16 +205,16 @@
             <div class="flex-1 min-w-0 py-1">
               <div id="aiStatusBanner" class="flex items-center gap-2 text-sm font-semibold text-emerald-700">
                 <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
-                <span>Analyzing receipt with AI...</span>
+                <span>Analyzing document with AI...</span>
               </div>
               <p id="aiStatusSubtext" class="text-xs text-slate-500 mt-1 leading-relaxed">
-                Reading merchant, date, SST, and total in RM. Review or edit any field below before saving.
+                Reading merchant, bill date, SST, and Total Amount Due in RM.
               </p>
               <div class="flex flex-wrap gap-2 mt-2.5">
-                <button type="button" id="retryAiBtn" onclick="reanalyzeCurrentImage()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                <button type="button" id="retryAiBtn" onclick="reanalyzeCurrentAttachment()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Scan with AI
                 </button>
-                <button type="button" id="setupKeyFromScanBtn" onclick="openSettingsModal()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                <button type="button" id="setupKeyFromScanBtn" onclick="switchTab('settings')" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                   <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Add API Key
                 </button>
               </div>
@@ -275,15 +271,13 @@
           </div>
 
           <!-- Live Split Preview Box -->
-          <div id="liveSplitPreviewBox" class="hidden mt-2 p-3 rounded-xl bg-blue-50/90 border border-blue-200/80 text-xs text-blue-900 space-y-1">
-            <!-- Populated dynamically by updateLiveSplitPreview() -->
-          </div>
+          <div id="liveSplitPreviewBox" class="hidden mt-2 p-3 rounded-xl bg-blue-50/90 border border-blue-200/80 text-xs text-blue-900"></div>
         </div>
 
         <!-- Merchant Name -->
         <div>
-          <label for="inputMerchant" class="block text-xs font-semibold text-slate-700 mb-1.5">Merchant / Payee *</label>
-          <input type="text" id="inputMerchant" required placeholder="e.g., Village Park, Jaya Grocer, Petronas, Grab"
+          <label for="inputMerchant" class="block text-xs font-semibold text-slate-700 mb-1.5">Merchant / Provider *</label>
+          <input type="text" id="inputMerchant" required placeholder="e.g., TNB, Unifi, Village Park, Jaya Grocer, Petronas"
             class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
         </div>
 
@@ -296,7 +290,8 @@
               <option value="Food & Mamak">🍜 Food & Mamak</option>
               <option value="Groceries">🛒 Groceries</option>
               <option value="Transport & Petrol">🚗 Transport & Petrol</option>
-              <option value="Utilities & Bills">⚡ Utilities & Bills</option>
+              <option value="Bills & Utilities">⚡ Bills & Utilities</option>
+              <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
               <option value="Shopping">🛍️ Shopping</option>
               <option value="Health & Wellness">🩺 Health & Wellness</option>
               <option value="Entertainment">🎬 Entertainment</option>
@@ -313,8 +308,8 @@
 
         <!-- Optional Items / Notes -->
         <div>
-          <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Items / Notes (Optional)</label>
-          <input type="text" id="inputNotes" placeholder="e.g., Nasi lemak & kopi, RON95, weekly groceries"
+          <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Items / Account / Billing Period (Optional)</label>
+          <input type="text" id="inputNotes" placeholder="e.g., Acc: 2201xxxx • Period: Nov–Dec 2026"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
         </div>
 
@@ -340,7 +335,7 @@
 
     </section>
 
-    <!-- ==================== TAB 2: DASHBOARD ==================== -->
+    <!-- ==================== TAB 2: BUDGET (DASHBOARD) ==================== -->
     <section id="tab-dashboard" class="tab-view hidden space-y-5">
 
       <!-- Clean Period Selector Bar (Under Dashboard) -->
@@ -375,7 +370,7 @@
             <p class="text-[11px] text-slate-500 mt-1" id="dashGrossCashOutflow">Total cash paid out of pocket: RM 0.00</p>
           </div>
 
-          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0">
+          <button onclick="switchTab('settings')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span>Goal: <strong id="dashBudgetGoalLabel">RM 3,500</strong></span>
           </button>
@@ -386,7 +381,7 @@
           <div id="budgetProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
         </div>
 
-        <!-- Stats Row: Remaining & Daily Safe-to-Spend (or All-Time Stats) -->
+        <!-- Stats Row -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
           <div class="bg-slate-50 rounded-2xl p-3">
             <div id="dashStat1Label" class="text-[11px] font-medium text-slate-500">Remaining Budget</div>
@@ -405,7 +400,7 @@
         </div>
       </div>
 
-      <!-- Monthly Family Claims & Settlement Card -->
+      <!-- Family Claims & Settlement Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex items-center justify-between">
           <div>
@@ -454,14 +449,37 @@
         </div>
       </div>
 
+      <!-- Monthly Recurring Expenses Section -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Monthly Recurring Expenses</h3>
+            <p class="text-xs text-slate-500">Subscriptions, installments & insurance auto-logged every month</p>
+          </div>
+          <button type="button" onclick="openRecurringModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-2xs transition-all cursor-pointer shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Add Recurring</span>
+          </button>
+        </div>
+
+        <div id="recurringSummaryStrip" class="hidden px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600 font-medium">Active Monthly Commitments: <strong id="recurringActiveCount" class="text-slate-900">0</strong></span>
+          <span class="text-slate-600 font-medium">Your Net Monthly: <strong id="recurringMonthlyNet" class="text-emerald-700">RM 0.00</strong></span>
+        </div>
+
+        <div id="recurringListContainer" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
       <!-- Category Breakdown Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h3 class="text-base font-bold text-slate-900">Personal Spending by Category</h3>
-            <p class="text-xs text-slate-500">Your net cost per category this month</p>
+            <p class="text-xs text-slate-500">Your net cost per category</p>
           </div>
-          <span id="dashTxCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 receipts</span>
+          <span id="dashTxCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 entries</span>
         </div>
 
         <div id="categoryBreakdownList" class="space-y-4">
@@ -471,7 +489,7 @@
 
     </section>
 
-    <!-- ==================== TAB 3: HISTORY & VAULT ==================== -->
+    <!-- ==================== TAB 3: VAULT (HISTORY) ==================== -->
     <section id="tab-history" class="tab-view hidden space-y-4">
 
       <!-- Clean Period Selector Bar (Synced with Dashboard) -->
@@ -497,7 +515,7 @@
       <!-- Search, Filter & Export Controls -->
       <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-slate-900">Expense Ledger</h2>
+          <h2 class="text-lg font-bold text-slate-900">Expense Vault</h2>
           <div class="flex items-center gap-2">
             <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs border border-emerald-200/60 transition-colors cursor-pointer">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
@@ -534,7 +552,7 @@
           <!-- Search input -->
           <div class="relative sm:col-span-5">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Search merchant or items..."
+            <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Search merchant or notes..."
               class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
@@ -546,7 +564,8 @@
               <option value="Food & Mamak">🍜 Food & Mamak</option>
               <option value="Groceries">🛒 Groceries</option>
               <option value="Transport & Petrol">🚗 Transport & Petrol</option>
-              <option value="Utilities & Bills">⚡ Utilities & Bills</option>
+              <option value="Bills & Utilities">⚡ Bills & Utilities</option>
+              <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
               <option value="Shopping">🛍️ Shopping</option>
               <option value="Health & Wellness">🩺 Health & Wellness</option>
               <option value="Entertainment">🎬 Entertainment</option>
@@ -568,7 +587,7 @@
 
         <!-- Filtered Ledger Summary Strip -->
         <div id="vaultSummaryStrip" class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span id="vaultFilteredCountText" class="font-semibold text-slate-600">0 receipts</span>
+          <span id="vaultFilteredCountText" class="font-semibold text-slate-600">0 entries</span>
           <div class="flex items-center gap-3">
             <span class="text-slate-500">Paid: <strong id="vaultSubtotalPaid" class="text-slate-900">RM 0.00</strong></span>
             <span class="text-slate-500">Your Net: <strong id="vaultSubtotalNet" class="text-emerald-700">RM 0.00</strong></span>
@@ -583,73 +602,34 @@
 
     </section>
 
-  </main>
-
-  <!-- Thumb-Friendly Mobile Bottom Navigation Bar with Center Snap Action -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-    <button onclick="switchTab('capture')" data-tab="capture" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-emerald-600 font-semibold">
-      <i data-lucide="edit-3" class="w-5 h-5"></i>
-      <span class="text-[10px]">Entry</span>
-    </button>
-
-    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium">
-      <i data-lucide="pie-chart" class="w-5 h-5"></i>
-      <span class="text-[10px]">Budget</span>
-    </button>
-
-    <!-- Prominent Floating-Style Center Snap Camera Button -->
-    <button type="button" onclick="quickSnapFromNav()" aria-label="Snap Receipt" class="-mt-6 w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center border-4 border-slate-50 transition-all cursor-pointer">
-      <i data-lucide="camera" class="w-6 h-6"></i>
-    </button>
-
-    <button onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium">
-      <i data-lucide="receipt" class="w-5 h-5"></i>
-      <span class="text-[10px]">Vault</span>
-    </button>
-
-    <button onclick="openSettingsModal()" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium">
-      <i data-lucide="settings" class="w-5 h-5"></i>
-      <span class="text-[10px]">Settings</span>
-    </button>
-  </nav>
-
-  <!-- ==================== MODAL 1: SETTINGS, AI KEY & BACKUP/RESTORE ==================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-            <i data-lucide="settings" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">App Settings & Data</h3>
-        </div>
-        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+    <!-- ==================== TAB 4: SETTINGS & DATA ==================== -->
+    <section id="tab-settings" class="tab-view hidden space-y-5">
 
       <!-- Section A: Gemini API Key -->
-      <div class="space-y-2.5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
-          <label for="apiKeyInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Google AI Studio Key</label>
-          <span id="modalKeyStatusPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Not Set</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1. Google AI Studio Key</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Powers receipt photo & PDF utility bill auto-extraction</p>
+          </div>
+          <span id="settingsKeyStatusPill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">Not Set</span>
         </div>
+
         <p class="text-xs text-slate-500 leading-relaxed">
-          Paste your free API key from <span class="font-semibold text-slate-700">aistudio.google.com</span> (supports <code class="bg-slate-100 px-1 rounded">AIza...</code> or <code class="bg-slate-100 px-1 rounded">AQ....</code> keys). Stored privately on your phone only.
+          Paste your free API key from <span class="font-semibold text-slate-700">aistudio.google.com</span>. Stored privately on your device only using <code class="bg-slate-100 px-1 rounded">gemini-3.5-flash-lite</code>.
         </p>
 
         <div class="relative">
           <input type="password" id="apiKeyInput" placeholder="Paste your API key here..." autocomplete="off"
-            class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            class="w-full pl-3.5 pr-10 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <button type="button" onclick="toggleApiKeyVisibility()" title="Show/Hide Key" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
             <i id="apiKeyEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <!-- Test Result Feedback Box -->
-        <div id="apiTestFeedback" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+        <div id="apiTestFeedback" class="hidden text-xs p-3 rounded-xl font-medium"></div>
 
-        <div class="flex gap-2 pt-0.5">
+        <div class="flex gap-2.5 pt-1">
           <button type="button" id="testApiKeyBtn" onclick="testGeminiApiKey()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
             <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
             <span>Test Key</span>
@@ -662,8 +642,12 @@
       </div>
 
       <!-- Section B: Monthly Budget Target -->
-      <div class="pt-4 border-t border-slate-100 space-y-2.5">
-        <label for="budgetGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Monthly Budget Target (MYR)</label>
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">2. Monthly Personal Budget Target</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tracks against your net personal cost each month</p>
+        </div>
+
         <div class="flex gap-2">
           <div class="relative flex-1">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">RM</span>
@@ -681,38 +665,174 @@
         </div>
       </div>
 
-      <!-- Section C: Full Backup & Restore (JSON) -->
-      <div class="pt-4 border-t border-slate-100 space-y-2.5">
+      <!-- Section C: Export CSV & Full JSON Backup / Restore -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Safe Backup & Restore</span>
-          <span id="totalStoredCountBadge" class="text-[11px] font-semibold text-slate-500">0 total receipts</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">3. Backup, Restore & Export</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Includes all receipts, PDFs, recurring items & settings</p>
+          </div>
+          <span id="totalStoredCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 entries</span>
         </div>
-        <p class="text-xs text-slate-500 leading-relaxed">
-          Download a complete <code class="bg-slate-100 px-1 rounded">.json</code> backup (including all receipt photos & settings) before switching phones or updating versions.
-        </p>
 
         <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportBackupJSON(event)" />
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="exportFullBackupJSON()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Export Full Backup</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button type="button" onclick="exportToCSV()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+            <span>Export CSV</span>
           </button>
 
-          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>Restore Backup</span>
+          <button type="button" onclick="exportFullBackupJSON()" class="py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Backup JSON</span>
+          </button>
+
+          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Restore JSON</span>
           </button>
         </div>
       </div>
+
+    </section>
+
+  </main>
+
+  <!-- Thumb-Friendly Mobile Bottom Navigation Bar with Center Snap Action -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+    <button onclick="switchTab('capture')" data-tab="capture" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-emerald-600 font-semibold cursor-pointer">
+      <i data-lucide="edit-3" class="w-5 h-5"></i>
+      <span class="text-[10px]">Entry</span>
+    </button>
+
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium cursor-pointer">
+      <i data-lucide="pie-chart" class="w-5 h-5"></i>
+      <span class="text-[10px]">Budget</span>
+    </button>
+
+    <!-- Center Quick-Snap Camera Button -->
+    <button type="button" onclick="quickSnapFromNav()" aria-label="Snap Receipt" class="-mt-6 w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center border-4 border-slate-50 transition-all cursor-pointer">
+      <i data-lucide="camera" class="w-6 h-6"></i>
+    </button>
+
+    <button onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium cursor-pointer">
+      <i data-lucide="receipt" class="w-5 h-5"></i>
+      <span class="text-[10px]">Vault</span>
+    </button>
+
+    <button onclick="switchTab('settings')" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium cursor-pointer">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+      <span class="text-[10px]">Settings</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT RECURRING EXPENSE ==================== -->
+  <div id="recurringModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="repeat" class="w-4 h-4"></i>
+          </div>
+          <h3 id="recurringModalTitle" class="text-base font-bold text-slate-900">Add Recurring Expense</h3>
+        </div>
+        <button onclick="closeRecurringModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="recurringForm" onsubmit="handleSaveRecurring(event)" class="space-y-3.5">
+        <input type="hidden" id="recId" />
+
+        <div>
+          <label for="recMerchant" class="block text-xs font-semibold text-slate-700 mb-1">Merchant / Commitment Title *</label>
+          <input type="text" id="recMerchant" required placeholder="e.g., Prudential Insurance, Car Installment, Netflix"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="recAmount" class="block text-xs font-semibold text-slate-700 mb-1">Monthly Amount (RM) *</label>
+            <input type="number" id="recAmount" step="0.01" min="0.01" required placeholder="0.00" oninput="updateRecSplitPreview()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div>
+            <label for="recDay" class="block text-xs font-semibold text-slate-700 mb-1">Billing Day (1–31) *</label>
+            <input type="number" id="recDay" min="1" max="31" required placeholder="1"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Spending Group Selector for Recurring -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Spending Group *</label>
+          <input type="hidden" id="recGroup" value="Personal" />
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+            <button type="button" onclick="selectRecGroup('Personal')" data-rec-group="Personal"
+              class="rec-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer">
+              Personal
+            </button>
+            <button type="button" onclick="selectRecGroup('Family (Bro)')" data-rec-group="Family (Bro)"
+              class="rec-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+              Family (Bro)
+            </button>
+            <button type="button" onclick="selectRecGroup('Family (Bro & Wife)')" data-rec-group="Family (Bro & Wife)"
+              class="rec-group-btn py-2 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer">
+              Family (Bro & Wife)
+            </button>
+          </div>
+          <div id="recSplitPreviewBox" class="hidden mt-2 p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80 text-[11px] text-blue-900"></div>
+        </div>
+
+        <div>
+          <label for="recCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+          <select id="recCategory" required
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
+            <option value="Bills & Utilities">⚡ Bills & Utilities</option>
+            <option value="Transport & Petrol">🚗 Transport & Petrol</option>
+            <option value="Health & Wellness">🩺 Health & Wellness</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Food & Mamak">🍜 Food & Mamak</option>
+            <option value="Groceries">🛒 Groceries</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="recNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+          <input type="text" id="recNotes" placeholder="e.g., Policy #12345 or Family plan"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Option when editing: also update current month's auto-posted entry -->
+        <div id="recSyncCurrentMonthRow" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-2.5">
+          <input type="checkbox" id="recUpdateThisMonthCheck" checked class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+          <label for="recUpdateThisMonthCheck" class="text-xs text-amber-900 leading-snug cursor-pointer">
+            Also update this month's already-logged entry with the new amount/details
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2.5">
+          <button type="button" onclick="closeRecurringModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-2xs transition-colors cursor-pointer">
+            Save Recurring
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: EXPENSE DETAIL / RECEIPT VAULT ==================== -->
+  <!-- ==================== MODAL 2: EXPENSE DETAIL / RECEIPT & PDF VAULT ==================== -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-bold text-slate-900">Expense & Receipt Details</h3>
+        <h3 class="text-base font-bold text-slate-900">Expense & Attachment Details</h3>
         <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -723,6 +843,23 @@
         <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center max-h-80">
           <img id="modalReceiptImg" src="" alt="Stored Receipt" class="max-h-80 w-auto object-contain" />
         </div>
+      </div>
+
+      <!-- Attached PDF Bill Viewer / Download Bar -->
+      <div id="modalPdfContainer" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="modalPdfFileName" class="text-xs font-bold text-slate-900 truncate">Utility_Bill.pdf</div>
+            <div class="text-[11px] text-rose-700 font-medium">Attached PDF Statement</div>
+          </div>
+        </div>
+        <button type="button" onclick="downloadCurrentModalPdf()" class="shrink-0 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Open / Save PDF</span>
+        </button>
       </div>
 
       <!-- Editable Form inside Modal -->
@@ -762,7 +899,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Merchant</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Merchant / Provider</label>
           <input type="text" id="editMerchant" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
@@ -773,7 +910,8 @@
               <option value="Food & Mamak">🍜 Food & Mamak</option>
               <option value="Groceries">🛒 Groceries</option>
               <option value="Transport & Petrol">🚗 Transport & Petrol</option>
-              <option value="Utilities & Bills">⚡ Utilities & Bills</option>
+              <option value="Bills & Utilities">⚡ Bills & Utilities</option>
+              <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
               <option value="Shopping">🛍️ Shopping</option>
               <option value="Health & Wellness">🩺 Health & Wellness</option>
               <option value="Entertainment">🎬 Entertainment</option>
@@ -787,13 +925,13 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Items / Notes</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Items / Account / Notes</label>
           <input type="text" id="editNotes" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
         <!-- Delete Confirmation Inline Bar -->
         <div id="deleteConfirmBar" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-rose-800">Delete this expense permanently?</span>
+          <span class="text-xs font-semibold text-rose-800">Delete this entry permanently?</span>
           <div class="flex gap-2">
             <button type="button" onclick="toggleDeleteConfirm(false)" class="px-2.5 py-1 rounded-lg bg-white text-xs font-semibold text-slate-600 border border-slate-200 cursor-pointer">Cancel</button>
             <button type="button" onclick="confirmDeleteExpense()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-semibold text-white cursor-pointer">Yes, Delete</button>
@@ -813,12 +951,13 @@
     </div>
   </div>
 
-  <!-- Standalone Client-Side Persistence & Gemini AI Logic -->
+  <!-- Standalone Client-Side Persistence, Recurring Engine & Gemini AI Logic -->
   <script>
     // ==================== 1. PERMANENT STORAGE KEYS & CONSTANTS ====================
     const DB_NAME = 'RinggitSnapDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'expenses';
+    const DB_VERSION = 2; // Upgraded cleanly from v1 to add 'recurring' store while keeping 'expenses' intact
+    const STORE_EXPENSES = 'expenses';
+    const STORE_RECURRING = 'recurring';
 
     const LS_BUDGET_KEY = 'ringgitsnap_budget_myr';
     const LS_API_KEY = 'ringgitsnap_gemini_api_key';
@@ -827,7 +966,9 @@
       "Food & Mamak": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
       "Groceries": { icon: "🛒", color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700" },
       "Transport & Petrol": { icon: "🚗", color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700" },
-      "Utilities & Bills": { icon: "⚡", color: "#8b5cf6", bg: "bg-violet-50", text: "text-violet-700" },
+      "Bills & Utilities": { icon: "⚡", color: "#8b5cf6", bg: "bg-violet-50", text: "text-violet-700" },
+      "Utilities & Bills": { icon: "⚡", color: "#8b5cf6", bg: "bg-violet-50", text: "text-violet-700" }, // Backward compatibility
+      "Subscriptions & Insurance": { icon: "🔄", color: "#0ea5e9", bg: "bg-sky-50", text: "text-sky-700" },
       "Shopping": { icon: "🛍️", color: "#ec4899", bg: "bg-pink-50", text: "text-pink-700" },
       "Health & Wellness": { icon: "🩺", color: "#ef4444", bg: "bg-rose-50", text: "text-rose-700" },
       "Entertainment": { icon: "🎬", color: "#06b6d4", bg: "bg-cyan-50", text: "text-cyan-700" },
@@ -837,13 +978,18 @@
     let state = {
       db: null,
       expenses: [],
+      recurringItems: [],
       monthlyBudget: Number(localStorage.getItem(LS_BUDGET_KEY)) || 3500,
       apiKey: (localStorage.getItem(LS_API_KEY) || '').trim(),
       selectedMonth: getTodayYYYYMM(),
-      periodMode: 'THIS_MONTH', // 'THIS_MONTH' | 'LAST_MONTH' | 'ALL_TIME' | 'CUSTOM_MONTH'
+      periodMode: 'MONTH', // 'MONTH' | 'ALL_TIME'
       historyGroupFilter: 'ALL',
-      currentReceiptBase64: null,
-      currentAiRawBase64: null,
+      currentAttachmentDataUrl: null,
+      currentAttachmentRawBase64: null,
+      currentAttachmentMimeType: null,
+      currentAttachmentFileName: null,
+      activeModalPdfDataUrl: null,
+      activeModalPdfFileName: null,
       isScanning: false,
       activeTab: 'capture'
     };
@@ -856,6 +1002,11 @@
     function normalizeGroup(group) {
       if (group === 'Family (Bro)' || group === 'Family (Bro & Wife)') return group;
       return 'Personal';
+    }
+
+    function normalizeCategory(cat) {
+      if (cat === 'Utilities & Bills') return 'Bills & Utilities';
+      return CATEGORIES[cat] ? cat : 'Other';
     }
 
     function calculateExpenseSplit(amount, rawGroup) {
@@ -882,21 +1033,12 @@
     function getGroupBadgeMeta(rawGroup) {
       const group = normalizeGroup(rawGroup);
       if (group === 'Family (Bro)') {
-        return {
-          label: 'Family (Bro)',
-          badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80'
-        };
+        return { label: 'Family (Bro)', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80' };
       }
       if (group === 'Family (Bro & Wife)') {
-        return {
-          label: 'Family (Bro & Wife)',
-          badgeClass: 'bg-purple-50 text-purple-700 border-purple-200/80'
-        };
+        return { label: 'Family (Bro & Wife)', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200/80' };
       }
-      return {
-        label: 'Personal',
-        badgeClass: 'bg-slate-100 text-slate-600 border-slate-200/80'
-      };
+      return { label: 'Personal', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200/80' };
     }
 
     function renderSplitHtml(split) {
@@ -920,27 +1062,30 @@
       return '';
     }
 
+    function applyGroupButtonStyles(selector, dataAttr, selectedGroup, smallTextClass = 'text-[11px]') {
+      document.querySelectorAll(selector).forEach(btn => {
+        const btnGroup = btn.getAttribute(dataAttr);
+        const isSelected = btnGroup === selectedGroup;
+        if (isSelected) {
+          if (selectedGroup === 'Family (Bro)') {
+            btn.className = `${selector.slice(1)} py-2 px-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs cursor-pointer`;
+          } else if (selectedGroup === 'Family (Bro & Wife)') {
+            btn.className = `${selector.slice(1)} py-2 px-1.5 rounded-lg ${smallTextClass} font-bold transition-all bg-purple-600 text-white shadow-2xs leading-tight cursor-pointer`;
+          } else {
+            btn.className = `${selector.slice(1)} py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer`;
+          }
+        } else {
+          btn.className = btnGroup === 'Family (Bro & Wife)'
+            ? `${selector.slice(1)} py-2 px-1.5 rounded-lg ${smallTextClass} font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer`
+            : `${selector.slice(1)} py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer`;
+        }
+      });
+    }
+
     window.selectEntryGroup = (groupName) => {
       const normalized = normalizeGroup(groupName);
       document.getElementById('inputSpendingGroup').value = normalized;
-
-      document.querySelectorAll('.entry-group-btn').forEach(btn => {
-        const isSelected = btn.dataset.group === normalized;
-        if (isSelected) {
-          if (normalized === 'Family (Bro)') {
-            btn.className = "entry-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs cursor-pointer";
-          } else if (normalized === 'Family (Bro & Wife)') {
-            btn.className = "entry-group-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-purple-600 text-white shadow-2xs leading-tight cursor-pointer";
-          } else {
-            btn.className = "entry-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer";
-          }
-        } else {
-          btn.className = btn.dataset.group === 'Family (Bro & Wife)'
-            ? "entry-group-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer"
-            : "entry-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
-        }
-      });
-
+      applyGroupButtonStyles('.entry-group-btn', 'data-group', normalized, 'text-[11px] sm:text-xs');
       updateLiveSplitPreview();
     };
 
@@ -948,12 +1093,7 @@
       const group = normalizeGroup(document.getElementById('inputSpendingGroup').value);
       const amount = parseFloat(document.getElementById('inputAmount').value) || 0;
       const box = document.getElementById('liveSplitPreviewBox');
-
-      if (group === 'Personal') {
-        box.classList.add('hidden');
-        return;
-      }
-
+      if (group === 'Personal') { box.classList.add('hidden'); return; }
       const split = calculateExpenseSplit(amount, group);
       box.className = group === 'Family (Bro)'
         ? "mt-2 p-3 rounded-xl bg-blue-50/90 border border-blue-200/80 text-xs text-blue-900"
@@ -965,24 +1105,7 @@
     window.selectEditGroup = (groupName) => {
       const normalized = normalizeGroup(groupName);
       document.getElementById('editSpendingGroup').value = normalized;
-
-      document.querySelectorAll('.edit-group-btn').forEach(btn => {
-        const isSelected = btn.dataset.editGroup === normalized;
-        if (isSelected) {
-          if (normalized === 'Family (Bro)') {
-            btn.className = "edit-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs cursor-pointer";
-          } else if (normalized === 'Family (Bro & Wife)') {
-            btn.className = "edit-group-btn py-2 px-1.5 rounded-lg text-[11px] font-bold transition-all bg-purple-600 text-white shadow-2xs leading-tight cursor-pointer";
-          } else {
-            btn.className = "edit-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer";
-          }
-        } else {
-          btn.className = btn.dataset.editGroup === 'Family (Bro & Wife)'
-            ? "edit-group-btn py-2 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer"
-            : "edit-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
-        }
-      });
-
+      applyGroupButtonStyles('.edit-group-btn', 'data-edit-group', normalized, 'text-[11px]');
       updateEditSplitPreview();
     };
 
@@ -990,12 +1113,7 @@
       const group = normalizeGroup(document.getElementById('editSpendingGroup').value);
       const amount = parseFloat(document.getElementById('editAmount').value) || 0;
       const box = document.getElementById('editSplitPreviewBox');
-
-      if (group === 'Personal') {
-        box.classList.add('hidden');
-        return;
-      }
-
+      if (group === 'Personal') { box.classList.add('hidden'); return; }
       const split = calculateExpenseSplit(amount, group);
       box.className = group === 'Family (Bro)'
         ? "mt-2 p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80 text-[11px] text-blue-900"
@@ -1004,17 +1122,40 @@
       box.classList.remove('hidden');
     };
 
-    // ==================== 2. INDEXEDDB ENGINE (PERMANENT CLIENT STORAGE) ====================
+    window.selectRecGroup = (groupName) => {
+      const normalized = normalizeGroup(groupName);
+      document.getElementById('recGroup').value = normalized;
+      applyGroupButtonStyles('.rec-group-btn', 'data-rec-group', normalized, 'text-[11px]');
+      updateRecSplitPreview();
+    };
+
+    window.updateRecSplitPreview = () => {
+      const group = normalizeGroup(document.getElementById('recGroup').value);
+      const amount = parseFloat(document.getElementById('recAmount').value) || 0;
+      const box = document.getElementById('recSplitPreviewBox');
+      if (group === 'Personal') { box.classList.add('hidden'); return; }
+      const split = calculateExpenseSplit(amount, group);
+      box.className = group === 'Family (Bro)'
+        ? "mt-2 p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80 text-[11px] text-blue-900"
+        : "mt-2 p-2.5 rounded-xl bg-purple-50/90 border border-purple-200/80 text-[11px] text-purple-900";
+      box.innerHTML = renderSplitHtml(split);
+      box.classList.remove('hidden');
+    };
+
+    // ==================== 2. INDEXEDDB ENGINE (EXPENSES + RECURRING) ====================
     function openDatabase() {
       return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
         request.onupgradeneeded = (event) => {
           const db = event.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(STORE_EXPENSES)) {
+            const store = db.createObjectStore(STORE_EXPENSES, { keyPath: 'id' });
             store.createIndex('date', 'date', { unique: false });
             store.createIndex('category', 'category', { unique: false });
+          }
+          if (!db.objectStoreNames.contains(STORE_RECURRING)) {
+            db.createObjectStore(STORE_RECURRING, { keyPath: 'id' });
           }
         };
 
@@ -1030,50 +1171,111 @@
       });
     }
 
-    function dbGetAllExpenses() {
+    function dbGetAll(storeName) {
       return new Promise((resolve, reject) => {
         if (!state.db) return resolve([]);
-        const tx = state.db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = state.db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
         const req = store.getAll();
-        req.onsuccess = () => {
-          const items = req.result || [];
-          items.sort((a, b) => {
-            if (b.date !== a.date) return b.date.localeCompare(a.date);
-            return (b.createdAt || 0) - (a.createdAt || 0);
-          });
-          resolve(items);
-        };
+        req.onsuccess = () => resolve(req.result || []);
         req.onerror = () => reject(req.error);
       });
     }
 
-    function dbPutExpense(expenseObj) {
+    function dbPut(storeName, obj) {
       return new Promise((resolve, reject) => {
-        const tx = state.db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.put(expenseObj);
-        req.onsuccess = () => resolve(expenseObj);
+        const tx = state.db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(obj);
+        req.onsuccess = () => resolve(obj);
         req.onerror = () => reject(req.error);
       });
     }
 
-    function dbDeleteExpense(id) {
+    function dbDelete(storeName, id) {
       return new Promise((resolve, reject) => {
-        const tx = state.db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = state.db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
         const req = store.delete(id);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function reloadExpensesFromDB() {
-      state.expenses = await dbGetAllExpenses();
+    async function reloadAllFromDB() {
+      const [expenses, recurring] = await Promise.all([
+        dbGetAll(STORE_EXPENSES),
+        dbGetAll(STORE_RECURRING)
+      ]);
+
+      expenses.sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      recurring.sort((a, b) => (a.dayOfMonth || 1) - (b.dayOfMonth || 1));
+
+      state.expenses = expenses;
+      state.recurringItems = recurring;
       refreshAllViews();
     }
 
-    // ==================== 3. DATE & MONTH NAVIGATION ====================
+    // ==================== 2B. MONTHLY RECURRING AUTO-POSTING ENGINE ====================
+    function clampBillingDate(yyyyMm, dayOfMonth) {
+      const [y, m] = yyyyMm.split('-').map(Number);
+      const maxDays = new Date(y, m, 0).getDate();
+      const clampedDay = Math.min(Math.max(1, Number(dayOfMonth) || 1), maxDays);
+      return `${yyyyMm}-${String(clampedDay).padStart(2, '0')}`;
+    }
+
+    async function processDueRecurringExpenses(forceImmediateForRecId = null) {
+      const todayStr = getTodayYYYYMMDD();
+      const currentMonth = getTodayYYYYMM();
+      const activeTemplates = state.recurringItems.filter(r => r.active !== false);
+      if (activeTemplates.length === 0) return 0;
+
+      const existingExpenses = await dbGetAll(STORE_EXPENSES);
+      let createdCount = 0;
+
+      for (const rec of activeTemplates) {
+        const scheduledDateStr = clampBillingDate(currentMonth, rec.dayOfMonth);
+        const isDueTodayOrEarlier = scheduledDateStr <= todayStr;
+        const isNewlyCreatedNow = forceImmediateForRecId && rec.id === forceImmediateForRecId;
+
+        if (!isDueTodayOrEarlier && !isNewlyCreatedNow) continue;
+
+        const alreadyPosted = existingExpenses.some(
+          exp => exp.recurringId === rec.id && exp.recurringPeriod === currentMonth
+        );
+
+        if (!alreadyPosted) {
+          const postDate = isDueTodayOrEarlier ? scheduledDateStr : todayStr;
+          const autoEntry = {
+            id: 'exp_rec_' + rec.id + '_' + currentMonth + '_' + Math.random().toString(36).slice(2, 5),
+            merchant: rec.merchant,
+            amount: Number(Number(rec.amount).toFixed(2)),
+            tax: 0,
+            spendingGroup: normalizeGroup(rec.group),
+            category: normalizeCategory(rec.category),
+            date: postDate,
+            notes: rec.notes ? `${rec.notes} (Auto-Recurring)` : 'Monthly Recurring Commitment',
+            recurringId: rec.id,
+            recurringPeriod: currentMonth,
+            createdAt: Date.now()
+          };
+          await dbPut(STORE_EXPENSES, autoEntry);
+          createdCount++;
+        }
+      }
+
+      if (createdCount > 0) {
+        await reloadAllFromDB();
+        showToast(`Auto-logged ${createdCount} recurring ${createdCount === 1 ? 'expense' : 'expenses'} for ${formatPrettyMonth(currentMonth)}!`, "info");
+      }
+      return createdCount;
+    }
+
+    // ==================== 3. DATE & PERIOD DROPDOWN NAVIGATION ====================
     function getTodayYYYYMMDD() {
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
@@ -1090,23 +1292,10 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    function syncPeriodModeFromSelectedMonth() {
-      if (state.periodMode === 'ALL_TIME') return;
-      const thisMonth = getTodayYYYYMM();
-      const lastMonth = getOffsetYYYYMM(-1);
-      if (state.selectedMonth === thisMonth) {
-        state.periodMode = 'THIS_MONTH';
-      } else if (state.selectedMonth === lastMonth) {
-        state.periodMode = 'LAST_MONTH';
-      } else {
-        state.periodMode = 'CUSTOM_MONTH';
-      }
-    }
-
     function initDates() {
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
       state.selectedMonth = getTodayYYYYMM();
-      state.periodMode = 'THIS_MONTH';
+      state.periodMode = 'MONTH';
       updatePeriodDropdownsUI();
     }
 
@@ -1117,11 +1306,9 @@
       if (state.selectedMonth && /^\d{4}-\d{2}$/.test(state.selectedMonth)) {
         monthSet.add(state.selectedMonth);
       }
-      // Include recent 3 months so user can easily browse past months even before logging
       for (let i = 1; i <= 3; i++) {
         monthSet.add(getOffsetYYYYMM(-i));
       }
-      // Include every month present in saved expenses
       state.expenses.forEach(exp => {
         if (exp.date && exp.date.length >= 7) {
           monthSet.add(exp.date.slice(0, 7));
@@ -1157,8 +1344,7 @@
         state.periodMode = 'ALL_TIME';
       } else {
         state.selectedMonth = val;
-        state.periodMode = 'CUSTOM_MONTH';
-        syncPeriodModeFromSelectedMonth();
+        state.periodMode = 'MONTH';
       }
       updatePeriodDropdownsUI();
       refreshAllViews();
@@ -1167,34 +1353,16 @@
     window.shiftMonth = (delta) => {
       if (state.periodMode === 'ALL_TIME') {
         state.selectedMonth = getTodayYYYYMM();
-        state.periodMode = 'THIS_MONTH';
+        state.periodMode = 'MONTH';
         updatePeriodDropdownsUI();
         refreshAllViews();
         return;
       }
       const [y, m] = state.selectedMonth.split('-').map(Number);
       const d = new Date(y, m - 1 + delta, 1);
-      const newY = d.getFullYear();
-      const newM = String(d.getMonth() + 1).padStart(2, '0');
-      state.selectedMonth = `${newY}-${newM}`;
-      state.periodMode = 'CUSTOM_MONTH';
-      syncPeriodModeFromSelectedMonth();
+      state.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      state.periodMode = 'MONTH';
       updatePeriodDropdownsUI();
-      refreshAllViews();
-    };
-
-    window.shiftMonth = (delta) => {
-      if (state.periodMode === 'ALL_TIME') {
-        state.selectedMonth = getTodayYYYYMM();
-      }
-      const [y, m] = state.selectedMonth.split('-').map(Number);
-      const d = new Date(y, m - 1 + delta, 1);
-      const newY = d.getFullYear();
-      const newM = String(d.getMonth() + 1).padStart(2, '0');
-      state.selectedMonth = `${newY}-${newM}`;
-      state.periodMode = 'CUSTOM_MONTH';
-      syncPeriodModeFromSelectedMonth();
-      updateMonthHeaderUI();
       refreshAllViews();
     };
 
@@ -1206,7 +1374,7 @@
       const badgeText = document.getElementById('aiHeaderBadgeText');
       const missingCallout = document.getElementById('missingKeyCallout');
       const capturePill = document.getElementById('captureAiPill');
-      const modalPill = document.getElementById('modalKeyStatusPill');
+      const settingsPill = document.getElementById('settingsKeyStatusPill');
 
       if (hasKey) {
         headerBtn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100";
@@ -1217,36 +1385,28 @@
         capturePill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60";
         capturePill.innerHTML = `<i data-lucide="sparkles" class="w-3 h-3"></i> AI Ready`;
 
-        modalPill.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
-        modalPill.textContent = "Key Saved";
+        settingsPill.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        settingsPill.textContent = "Key Saved";
       } else {
         headerBtn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100";
         statusDot.className = "w-2 h-2 rounded-full bg-amber-500";
-        badgeText.textContent = "Setup AI Key";
+        badgeText.textContent = "Setup AI";
         missingCallout.classList.remove('hidden');
 
         capturePill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60";
         capturePill.innerHTML = `<i data-lucide="edit-3" class="w-3 h-3"></i> Manual Mode`;
 
-        modalPill.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
-        modalPill.textContent = "Not Set";
+        settingsPill.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        settingsPill.textContent = "Not Set";
       }
       lucide.createIcons();
     }
 
-    window.openSettingsModal = () => {
+    function syncSettingsTabInputs() {
       document.getElementById('apiKeyInput').value = state.apiKey;
       document.getElementById('budgetGoalInput').value = state.monthlyBudget;
-      document.getElementById('totalStoredCountBadge').textContent = `${state.expenses.length} total ${state.expenses.length === 1 ? 'receipt' : 'receipts'}`;
-      document.getElementById('apiTestFeedback').classList.add('hidden');
-      updateAiKeyUIState();
-      document.getElementById('settingsModal').classList.remove('hidden');
-      lucide.createIcons();
-    };
-
-    window.closeSettingsModal = () => {
-      document.getElementById('settingsModal').classList.add('hidden');
-    };
+      document.getElementById('totalStoredCountBadge').textContent = `${state.expenses.length} entries • ${state.recurringItems.length} recurring`;
+    }
 
     window.toggleApiKeyVisibility = () => {
       const inp = document.getElementById('apiKeyInput');
@@ -1280,7 +1440,7 @@
       const testBtn = document.getElementById('testApiKeyBtn');
 
       if (!keyToTest) {
-        feedbackEl.className = "text-xs p-2.5 rounded-xl font-medium bg-amber-50 text-amber-800 border border-amber-200";
+        feedbackEl.className = "text-xs p-3 rounded-xl font-medium bg-amber-50 text-amber-800 border border-amber-200";
         feedbackEl.textContent = "Please paste your API key first before testing.";
         feedbackEl.classList.remove('hidden');
         return;
@@ -1303,20 +1463,19 @@
 
         const data = await res.json();
         if (res.ok && data?.candidates?.[0]) {
-          // Automatically save valid key
           state.apiKey = keyToTest;
           localStorage.setItem(LS_API_KEY, keyToTest);
           updateAiKeyUIState();
 
-          feedbackEl.className = "text-xs p-2.5 rounded-xl font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
-          feedbackEl.textContent = "Success! Key verified & saved. Ready to scan receipts.";
+          feedbackEl.className = "text-xs p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          feedbackEl.textContent = "Success! Key verified & saved. Ready to scan receipt photos & PDF bills.";
         } else {
           const errMsg = data?.error?.message || `HTTP ${res.status} — Invalid or restricted key.`;
-          feedbackEl.className = "text-xs p-2.5 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
+          feedbackEl.className = "text-xs p-3 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
           feedbackEl.textContent = `Key Error: ${errMsg}`;
         }
       } catch (err) {
-        feedbackEl.className = "text-xs p-2.5 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
+        feedbackEl.className = "text-xs p-3 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
         feedbackEl.textContent = "Network error while testing key. Check your internet connection.";
       } finally {
         feedbackEl.classList.remove('hidden');
@@ -1338,34 +1497,73 @@
       showToast(`Monthly budget updated to RM ${formatCurrency(val)}`, "success");
     };
 
-    // ==================== 5. CAMERA / UPLOAD & GEMINI 2.5 FLASH OCR ====================
-    window.triggerCamera = () => document.getElementById('receiptFileInput').click();
-    window.triggerGallery = () => document.getElementById('receiptGalleryInput').click();
+    // ==================== 5. CAMERA / UPLOAD (IMAGES + PDF) & GEMINI AI ====================
+    window.triggerCamera = () => document.getElementById('receiptCameraInput').click();
+    window.triggerFileUpload = () => document.getElementById('receiptFileInput').click();
 
     window.quickSnapFromNav = () => {
       switchTab('capture');
       triggerCamera();
     };
 
+    document.getElementById('receiptCameraInput').addEventListener('change', handleFileSelected);
     document.getElementById('receiptFileInput').addEventListener('change', handleFileSelected);
-    document.getElementById('receiptGalleryInput').addEventListener('change', handleFileSelected);
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
 
     async function handleFileSelected(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       e.target.value = '';
 
-      try {
-        // Compress image cleanly via HTML5 Canvas (max width/height 1024px, JPEG quality 0.75)
-        const compressedDataUrl = await compressImage(file, 1024, 0.75);
-        state.currentReceiptBase64 = compressedDataUrl;
-        state.currentAiRawBase64 = compressedDataUrl.split(',')[1];
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 
-        document.getElementById('receiptThumbnailImg').src = compressedDataUrl;
-        document.getElementById('receiptPreviewWrapper').classList.remove('hidden');
+      try {
+        if (isPdf) {
+          if (file.size > 15 * 1024 * 1024) {
+            showToast("PDF is larger than 15MB. Please upload a smaller statement.", "error");
+            return;
+          }
+          const pdfDataUrl = await readFileAsDataURL(file);
+          state.currentAttachmentDataUrl = pdfDataUrl;
+          state.currentAttachmentRawBase64 = pdfDataUrl.split(',')[1];
+          state.currentAttachmentMimeType = 'application/pdf';
+          state.currentAttachmentFileName = file.name;
+
+          document.getElementById('imagePreviewBox').classList.add('hidden');
+          document.getElementById('pdfPreviewBox').classList.remove('hidden');
+          document.getElementById('pdfFileNameLabel').textContent = file.name;
+          document.getElementById('pdfFileSizeLabel').textContent = formatFileSize(file.size);
+          document.getElementById('receiptPreviewWrapper').classList.remove('hidden');
+        } else {
+          const compressedDataUrl = await compressImage(file, 1024, 0.75);
+          state.currentAttachmentDataUrl = compressedDataUrl;
+          state.currentAttachmentRawBase64 = compressedDataUrl.split(',')[1];
+          state.currentAttachmentMimeType = 'image/jpeg';
+          state.currentAttachmentFileName = file.name || 'receipt.jpg';
+
+          document.getElementById('pdfPreviewBox').classList.add('hidden');
+          document.getElementById('imagePreviewBox').classList.remove('hidden');
+          document.getElementById('receiptThumbnailImg').src = compressedDataUrl;
+          document.getElementById('receiptPreviewWrapper').classList.remove('hidden');
+        }
+
+        lucide.createIcons();
 
         if (!state.apiKey) {
-          // Friendly prompt when API key is not configured yet
           const statusBanner = document.getElementById('aiStatusBanner');
           const statusSub = document.getElementById('aiStatusSubtext');
           document.getElementById('scanningBeam').classList.add('hidden');
@@ -1373,16 +1571,16 @@
           document.getElementById('setupKeyFromScanBtn').classList.remove('hidden');
 
           statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-amber-700";
-          statusBanner.innerHTML = `<i data-lucide="key-round" class="w-4 h-4"></i><span>Photo attached (AI key not set)</span>`;
-          statusSub.textContent = "Add your free Gemini API key in Settings to auto-fill, or type the amount and merchant below.";
+          statusBanner.innerHTML = `<i data-lucide="key-round" class="w-4 h-4"></i><span>${isPdf ? 'PDF attached' : 'Photo attached'} (AI key not set)</span>`;
+          statusSub.textContent = "Add your free Gemini API key in Settings to auto-fill, or enter the amount and merchant below.";
           lucide.createIcons();
           return;
         }
 
-        await analyzeReceiptWithGemini(state.currentAiRawBase64);
+        await analyzeDocumentWithGemini(state.currentAttachmentRawBase64, state.currentAttachmentMimeType);
       } catch (err) {
-        console.error("Image processing error:", err);
-        showToast("Could not process image. Please try another photo.", "error");
+        console.error("Attachment processing error:", err);
+        showToast("Could not process file. Please try again.", "error");
       }
     }
 
@@ -1417,49 +1615,54 @@
       });
     }
 
-    window.reanalyzeCurrentImage = async () => {
+    window.reanalyzeCurrentAttachment = async () => {
       if (!state.apiKey) {
-        openSettingsModal();
+        switchTab('settings');
         return;
       }
-      if (state.currentAiRawBase64) {
-        await analyzeReceiptWithGemini(state.currentAiRawBase64);
+      if (state.currentAttachmentRawBase64 && state.currentAttachmentMimeType) {
+        await analyzeDocumentWithGemini(state.currentAttachmentRawBase64, state.currentAttachmentMimeType);
       }
     };
 
-    window.clearReceiptImage = () => {
-      state.currentReceiptBase64 = null;
-      state.currentAiRawBase64 = null;
+    window.clearAttachment = () => {
+      state.currentAttachmentDataUrl = null;
+      state.currentAttachmentRawBase64 = null;
+      state.currentAttachmentMimeType = null;
+      state.currentAttachmentFileName = null;
       document.getElementById('receiptPreviewWrapper').classList.add('hidden');
       document.getElementById('receiptThumbnailImg').src = '';
     };
 
-    async function analyzeReceiptWithGemini(base64Jpeg) {
+    async function analyzeDocumentWithGemini(base64Data, mimeType) {
       if (state.isScanning) return;
       state.isScanning = true;
 
+      const isPdf = mimeType === 'application/pdf';
       const beam = document.getElementById('scanningBeam');
       const statusBanner = document.getElementById('aiStatusBanner');
       const statusSub = document.getElementById('aiStatusSubtext');
       const retryBtn = document.getElementById('retryAiBtn');
       const setupBtn = document.getElementById('setupKeyFromScanBtn');
 
-      beam.classList.remove('hidden');
+      if (!isPdf) beam.classList.remove('hidden');
       retryBtn.classList.add('hidden');
       setupBtn.classList.add('hidden');
       statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-emerald-700";
-      statusBanner.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Reading receipt with Gemini AI...</span>`;
-      statusSub.textContent = "Extracting merchant, date, MYR amount, SST, and items...";
+      statusBanner.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${isPdf ? 'Reading PDF utility bill...' : 'Reading receipt with Gemini AI...'}</span>`;
+      statusSub.textContent = isPdf
+        ? "Extracting provider, bill date, SST, account info, and Total Amount Due in RM..."
+        : "Extracting merchant, date, MYR amount, SST, and items...";
       lucide.createIcons();
 
-      const prompt = `You are a Malaysian receipt parser tailored for personal finance in Kuala Lumpur.
-Analyze this receipt image and extract the following fields accurately:
-1. merchant: Clean shop/restaurant/merchant name (e.g., "Jaya Grocer", "Village Park Restaurant", "Petronas", "Grab", "99 Speedmart", "TNG eWallet").
-2. date: Date of purchase in YYYY-MM-DD format. Malaysian receipts commonly use DD/MM/YYYY or DD-MM-YY; convert accurately to YYYY-MM-DD. If unclear, use "${getTodayYYYYMMDD()}".
-3. amount: Final payable total amount in MYR/RM as a number (e.g., 45.90).
-4. tax: Total SST / Service Tax / GST amount in MYR/RM as a number if shown on the receipt, else 0.
-5. category: Pick the single best match from: "Food & Mamak", "Groceries", "Transport & Petrol", "Utilities & Bills", "Shopping", "Health & Wellness", "Entertainment", "Other".
-6. items: A concise 3-7 word summary of what was bought (e.g., "Nasi lemak, teh tarik" or "RON95 petrol").`;
+      const prompt = `You are a Malaysian receipt and utility bill parser tailored for personal finance in Kuala Lumpur.
+Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} and extract the following fields accurately:
+1. merchant: Clean provider/shop/restaurant name (e.g., "Tenaga Nasional Berhad (TNB)", "Air Selangor", "Unifi", "Time Internet", "Maxis", "CelcomDigi", "Indah Water", "Jaya Grocer", "Village Park Restaurant", "Petronas", "Grab").
+2. date: Statement/Bill date or purchase date in YYYY-MM-DD format. Malaysian bills commonly use DD/MM/YYYY or DD MMM YYYY; convert accurately to YYYY-MM-DD. If unclear, use "${getTodayYYYYMMDD()}".
+3. amount: For utility/telco bills, extract the **Total Amount Due** (Jumlah Perlu Dibayar / Total Payable including rounding and taxes) as a number in MYR (e.g., 148.55). For retail receipts, extract the final total payable in MYR.
+4. tax: Total SST / Service Tax / KWTBB / GST amount in MYR as a number if shown, else 0.
+5. category: Pick the single best match from: "Food & Mamak", "Groceries", "Transport & Petrol", "Bills & Utilities", "Subscriptions & Insurance", "Shopping", "Health & Wellness", "Entertainment", "Other". (For electricity, water, sewerage, internet, mobile postpaid bills, always pick "Bills & Utilities").
+6. notes: For utility bills, include account number and billing period if visible (e.g., "Acc: 2201xxxx • Period: Nov–Dec 2026"). For retail receipts, a concise 3-7 word summary of items bought.`;
 
       const payload = {
         contents: [
@@ -1469,8 +1672,8 @@ Analyze this receipt image and extract the following fields accurately:
               { text: prompt },
               {
                 inlineData: {
-                  mimeType: "image/jpeg",
-                  data: base64Jpeg
+                  mimeType: mimeType,
+                  data: base64Data
                 }
               }
             ]
@@ -1486,9 +1689,9 @@ Analyze this receipt image and extract the following fields accurately:
               amount: { type: "NUMBER" },
               tax: { type: "NUMBER" },
               category: { type: "STRING" },
-              items: { type: "STRING" }
+              notes: { type: "STRING" }
             },
-            required: ["merchant", "date", "amount", "tax", "category", "items"]
+            required: ["merchant", "date", "amount", "tax", "category", "notes"]
           }
         }
       };
@@ -1527,22 +1730,23 @@ Analyze this receipt image and extract the following fields accurately:
         if (resultData.date && /^\d{4}-\d{2}-\d{2}$/.test(resultData.date)) {
           document.getElementById('inputDate').value = resultData.date;
         }
-        if (resultData.category && CATEGORIES[resultData.category]) {
-          document.getElementById('inputCategory').value = resultData.category;
+        const mappedCat = normalizeCategory(resultData.category);
+        if (CATEGORIES[mappedCat]) {
+          document.getElementById('inputCategory').value = mappedCat;
         }
-        if (resultData.items) {
-          document.getElementById('inputNotes').value = resultData.items;
+        if (resultData.notes) {
+          document.getElementById('inputNotes').value = resultData.notes;
         }
         updateLiveSplitPreview();
 
         statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-emerald-700";
-        statusBanner.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Receipt extracted!</span>`;
+        statusBanner.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>${isPdf ? 'PDF bill extracted!' : 'Receipt extracted!'}</span>`;
         statusSub.textContent = "Review the auto-filled fields below and tap Save Expense.";
         retryBtn.classList.remove('hidden');
-        showToast("Receipt extracted successfully!", "success");
+        showToast(isPdf ? "PDF utility bill extracted!" : "Receipt extracted successfully!", "success");
       } else {
         statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-rose-700";
-        statusBanner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i><span>AI could not extract receipt</span>`;
+        statusBanner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i><span>AI could not extract document</span>`;
         statusSub.textContent = errorDetail ? `Reason: ${errorDetail}` : "Please enter details manually below or retry.";
         retryBtn.classList.remove('hidden');
         setupBtn.classList.remove('hidden');
@@ -1557,7 +1761,7 @@ Analyze this receipt image and extract the following fields accurately:
       const tax = parseFloat(document.getElementById('inputTax').value) || 0;
       const spendingGroup = normalizeGroup(document.getElementById('inputSpendingGroup').value);
       const merchant = document.getElementById('inputMerchant').value.trim();
-      const category = document.getElementById('inputCategory').value;
+      const category = normalizeCategory(document.getElementById('inputCategory').value);
       const date = document.getElementById('inputDate').value;
       const notes = document.getElementById('inputNotes').value.trim();
 
@@ -1569,6 +1773,8 @@ Analyze this receipt image and extract the following fields accurately:
       const saveBtn = document.getElementById('saveExpenseBtn');
       saveBtn.disabled = true;
 
+      const isPdf = state.currentAttachmentMimeType === 'application/pdf';
+
       const newExpense = {
         id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         merchant,
@@ -1578,19 +1784,19 @@ Analyze this receipt image and extract the following fields accurately:
         category,
         date,
         notes,
-        receiptImage: state.currentReceiptBase64 || null,
+        receiptImage: !isPdf ? (state.currentAttachmentDataUrl || null) : null,
+        attachmentData: state.currentAttachmentDataUrl || null,
+        attachmentType: state.currentAttachmentMimeType || null,
+        attachmentName: state.currentAttachmentFileName || null,
         createdAt: Date.now()
       };
 
       try {
-        await dbPutExpense(newExpense);
+        await dbPut(STORE_EXPENSES, newExpense);
         state.selectedMonth = date.slice(0, 7);
-        if (state.periodMode !== 'ALL_TIME') {
-          state.periodMode = 'CUSTOM_MONTH';
-          syncPeriodModeFromSelectedMonth();
-        }
+        state.periodMode = 'MONTH';
         updatePeriodDropdownsUI();
-        await reloadExpensesFromDB();
+        await reloadAllFromDB();
         resetForm();
         showToast(`Saved RM ${amount.toFixed(2)} (${spendingGroup})`, "success");
       } catch (err) {
@@ -1605,10 +1811,10 @@ Analyze this receipt image and extract the following fields accurately:
       document.getElementById('expenseForm').reset();
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
       selectEntryGroup('Personal');
-      clearReceiptImage();
+      clearAttachment();
     };
 
-    // Detail / Edit Modal
+    // Detail / Edit Modal (Supports Images & PDFs)
     window.openExpenseDetail = (id) => {
       const exp = state.expenses.find(item => item.id === id);
       if (!exp) return;
@@ -1618,23 +1824,50 @@ Analyze this receipt image and extract the following fields accurately:
       document.getElementById('editTax').value = exp.tax || '';
       selectEditGroup(exp.spendingGroup || 'Personal');
       document.getElementById('editMerchant').value = exp.merchant;
-      document.getElementById('editCategory').value = CATEGORIES[exp.category] ? exp.category : 'Other';
+      document.getElementById('editCategory').value = normalizeCategory(exp.category);
       document.getElementById('editDate').value = exp.date;
       document.getElementById('editNotes').value = exp.notes || '';
 
       const imgContainer = document.getElementById('modalReceiptContainer');
       const imgEl = document.getElementById('modalReceiptImg');
-      if (exp.receiptImage) {
-        imgEl.src = exp.receiptImage;
+      const pdfContainer = document.getElementById('modalPdfContainer');
+
+      state.activeModalPdfDataUrl = null;
+      state.activeModalPdfFileName = null;
+
+      const hasPdf = exp.attachmentType === 'application/pdf' && exp.attachmentData;
+      const imgSrc = exp.receiptImage || (!hasPdf && exp.attachmentData ? exp.attachmentData : null);
+
+      if (hasPdf) {
+        imgContainer.classList.add('hidden');
+        imgEl.src = '';
+        state.activeModalPdfDataUrl = exp.attachmentData;
+        state.activeModalPdfFileName = exp.attachmentName || `${exp.merchant.replace(/[^a-z0-9]/gi, '_')}_${exp.date}.pdf`;
+        document.getElementById('modalPdfFileName').textContent = state.activeModalPdfFileName;
+        pdfContainer.classList.remove('hidden');
+      } else if (imgSrc) {
+        pdfContainer.classList.add('hidden');
+        imgEl.src = imgSrc;
         imgContainer.classList.remove('hidden');
       } else {
-        imgEl.src = '';
+        pdfContainer.classList.add('hidden');
         imgContainer.classList.add('hidden');
+        imgEl.src = '';
       }
 
       toggleDeleteConfirm(false);
       document.getElementById('detailModal').classList.remove('hidden');
       lucide.createIcons();
+    };
+
+    window.downloadCurrentModalPdf = () => {
+      if (!state.activeModalPdfDataUrl) return;
+      const link = document.createElement('a');
+      link.href = state.activeModalPdfDataUrl;
+      link.download = state.activeModalPdfFileName || 'Utility_Bill.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     };
 
     window.closeDetailModal = () => {
@@ -1659,34 +1892,236 @@ Analyze this receipt image and extract the following fields accurately:
         tax: Number((parseFloat(document.getElementById('editTax').value) || 0).toFixed(2)),
         spendingGroup: normalizeGroup(document.getElementById('editSpendingGroup').value),
         merchant: document.getElementById('editMerchant').value.trim(),
-        category: document.getElementById('editCategory').value,
+        category: normalizeCategory(document.getElementById('editCategory').value),
         date: document.getElementById('editDate').value,
         notes: document.getElementById('editNotes').value.trim()
       };
 
       try {
-        await dbPutExpense(updated);
-        await reloadExpensesFromDB();
+        await dbPut(STORE_EXPENSES, updated);
+        await reloadAllFromDB();
         closeDetailModal();
-        showToast("Expense updated", "success");
+        showToast("Entry updated", "success");
       } catch (err) {
         console.error("Update error:", err);
-        showToast("Could not update expense", "error");
+        showToast("Could not update entry", "error");
       }
     };
 
     window.confirmDeleteExpense = async () => {
       const id = document.getElementById('editExpenseId').value;
       try {
-        await dbDeleteExpense(id);
-        await reloadExpensesFromDB();
+        await dbDelete(STORE_EXPENSES, id);
+        await reloadAllFromDB();
         closeDetailModal();
-        showToast("Expense deleted", "info");
+        showToast("Entry deleted", "info");
       } catch (err) {
         console.error("Delete error:", err);
-        showToast("Could not delete expense", "error");
+        showToast("Could not delete entry", "error");
       }
     };
+
+    // ==================== 6B. RECURRING EXPENSES CRUD ====================
+    window.openRecurringModal = (recId = null) => {
+      const titleEl = document.getElementById('recurringModalTitle');
+      const syncRow = document.getElementById('recSyncCurrentMonthRow');
+
+      if (recId) {
+        const rec = state.recurringItems.find(r => r.id === recId);
+        if (!rec) return;
+        titleEl.textContent = "Edit Recurring Expense";
+        document.getElementById('recId').value = rec.id;
+        document.getElementById('recMerchant').value = rec.merchant;
+        document.getElementById('recAmount').value = rec.amount;
+        document.getElementById('recDay').value = rec.dayOfMonth || 1;
+        selectRecGroup(rec.group || 'Personal');
+        document.getElementById('recCategory').value = normalizeCategory(rec.category);
+        document.getElementById('recNotes').value = rec.notes || '';
+        document.getElementById('recUpdateThisMonthCheck').checked = true;
+        syncRow.classList.remove('hidden');
+      } else {
+        titleEl.textContent = "Add Recurring Expense";
+        document.getElementById('recurringForm').reset();
+        document.getElementById('recId').value = '';
+        document.getElementById('recDay').value = Number(getTodayYYYYMMDD().split('-')[2]);
+        selectRecGroup('Personal');
+        document.getElementById('recCategory').value = 'Subscriptions & Insurance';
+        syncRow.classList.add('hidden');
+      }
+
+      document.getElementById('recurringModal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeRecurringModal = () => {
+      document.getElementById('recurringModal').classList.add('hidden');
+    };
+
+    window.handleSaveRecurring = async (e) => {
+      e.preventDefault();
+      const existingId = document.getElementById('recId').value;
+      const merchant = document.getElementById('recMerchant').value.trim();
+      const amount = Number(parseFloat(document.getElementById('recAmount').value).toFixed(2));
+      const dayOfMonth = Math.min(31, Math.max(1, parseInt(document.getElementById('recDay').value, 10) || 1));
+      const group = normalizeGroup(document.getElementById('recGroup').value);
+      const category = normalizeCategory(document.getElementById('recCategory').value);
+      const notes = document.getElementById('recNotes').value.trim();
+
+      if (!merchant || isNaN(amount) || amount <= 0) {
+        showToast("Please enter a valid title and amount.", "error");
+        return;
+      }
+
+      const existingObj = existingId ? state.recurringItems.find(r => r.id === existingId) : null;
+      const recObj = {
+        id: existingId || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+        merchant,
+        amount,
+        dayOfMonth,
+        group,
+        category,
+        notes,
+        active: existingObj ? existingObj.active !== false : true,
+        createdAt: existingObj ? existingObj.createdAt : Date.now()
+      };
+
+      try {
+        await dbPut(STORE_RECURRING, recObj);
+
+        // If editing and user opted to sync current month's auto-posted entry
+        if (existingId && document.getElementById('recUpdateThisMonthCheck').checked) {
+          const currentMonth = getTodayYYYYMM();
+          const allExps = await dbGetAll(STORE_EXPENSES);
+          const postedThisMonth = allExps.find(
+            exp => exp.recurringId === existingId && exp.recurringPeriod === currentMonth
+          );
+          if (postedThisMonth) {
+            const updatedExp = {
+              ...postedThisMonth,
+              merchant,
+              amount,
+              spendingGroup: group,
+              category,
+              date: clampBillingDate(currentMonth, dayOfMonth),
+              notes: notes ? `${notes} (Auto-Recurring)` : 'Monthly Recurring Commitment'
+            };
+            await dbPut(STORE_EXPENSES, updatedExp);
+          }
+        }
+
+        await reloadAllFromDB();
+        closeRecurringModal();
+
+        if (!existingId && recObj.active) {
+          await processDueRecurringExpenses(recObj.id);
+        }
+        showToast(existingId ? "Recurring expense updated!" : "Recurring commitment saved!", "success");
+      } catch (err) {
+        console.error("Recurring save error:", err);
+        showToast("Could not save recurring expense.", "error");
+      }
+    };
+
+    window.toggleRecurringActive = async (recId) => {
+      const rec = state.recurringItems.find(r => r.id === recId);
+      if (!rec) return;
+      const updated = { ...rec, active: rec.active === false ? true : false };
+      await dbPut(STORE_RECURRING, updated);
+      await reloadAllFromDB();
+      if (updated.active) {
+        await processDueRecurringExpenses(updated.id);
+      }
+      showToast(updated.active ? `Resumed "${rec.merchant}"` : `Paused "${rec.merchant}"`, "info");
+    };
+
+    window.deleteRecurringItem = async (recId) => {
+      const rec = state.recurringItems.find(r => r.id === recId);
+      if (!rec) return;
+      await dbDelete(STORE_RECURRING, recId);
+      await reloadAllFromDB();
+      showToast(`Removed recurring "${rec.merchant}"`, "info");
+    };
+
+    function getOrdinalSuffix(n) {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function renderRecurringSection() {
+      const container = document.getElementById('recurringListContainer');
+      const strip = document.getElementById('recurringSummaryStrip');
+
+      if (state.recurringItems.length === 0) {
+        strip.classList.add('hidden');
+        container.innerHTML = `
+          <div class="text-center py-6 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            <p class="text-xs font-semibold text-slate-600">No recurring monthly commitments yet</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tap <strong>+ Add Recurring</strong> for insurance, car loans, or subscriptions.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let activeCount = 0;
+      let netMonthlyCommitment = 0;
+      state.recurringItems.forEach(rec => {
+        if (rec.active !== false) {
+          activeCount++;
+          netMonthlyCommitment += calculateExpenseSplit(rec.amount, rec.group).yourShare;
+        }
+      });
+
+      document.getElementById('recurringActiveCount').textContent = activeCount;
+      document.getElementById('recurringMonthlyNet').textContent = `RM ${formatCurrency(netMonthlyCommitment)}`;
+      strip.classList.remove('hidden');
+
+      container.innerHTML = state.recurringItems.map(rec => {
+        const isActive = rec.active !== false;
+        const meta = CATEGORIES[normalizeCategory(rec.category)] || CATEGORIES["Other"];
+        const groupMeta = getGroupBadgeMeta(rec.group);
+        const split = calculateExpenseSplit(rec.amount, rec.group);
+
+        return `
+          <div class="rounded-2xl p-3.5 border transition-all ${isActive ? 'bg-slate-50/70 border-slate-200/80' : 'bg-slate-100/60 border-slate-200/50 opacity-65'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center text-base shrink-0">
+                ${meta.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(rec.merchant)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${groupMeta.badgeClass}">${groupMeta.label}</span>
+                  ${!isActive ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">Paused</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                  <span class="font-semibold text-emerald-700">Every ${getOrdinalSuffix(rec.dayOfMonth || 1)}</span>
+                  <span>•</span>
+                  <span>RM ${formatCurrency(rec.amount)}</span>
+                  ${split.group !== 'Personal' ? `<span>• Your net: <strong>RM ${formatCurrency(split.yourShare)}</strong></span>` : ''}
+                </div>
+                ${rec.notes ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(rec.notes)}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-1.5 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
+              <button type="button" onclick="toggleRecurringActive('${rec.id}')" title="${isActive ? 'Pause' : 'Resume'}"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${isActive ? 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100' : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'}">
+                ${isActive ? 'Pause' : 'Resume'}
+              </button>
+              <button type="button" onclick="openRecurringModal('${rec.id}')" title="Edit recurring"
+                class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-emerald-700 hover:border-emerald-300 transition-colors cursor-pointer">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="deleteRecurringItem('${rec.id}')" title="Delete recurring"
+                class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 transition-colors cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
     // ==================== 7. RENDERING & ANALYTICS ====================
     function getActivePeriodExpenses() {
@@ -1719,8 +2154,10 @@ Analyze this receipt image and extract the following fields accurately:
 
     function refreshAllViews() {
       updatePeriodDropdownsUI();
+      syncSettingsTabInputs();
       renderMiniRecent();
       renderDashboard();
+      renderRecurringSection();
       renderHistory();
       lucide.createIcons();
     }
@@ -1730,14 +2167,17 @@ Analyze this receipt image and extract the following fields accurately:
       const recent = state.expenses.slice(0, 3);
 
       if (recent.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No receipts recorded yet. Snap your first receipt above!</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No entries recorded yet. Snap a receipt or upload a utility PDF above!</p>`;
         return;
       }
 
       container.innerHTML = recent.map(exp => {
-        const cat = CATEGORIES[exp.category] || CATEGORIES["Other"];
+        const cat = CATEGORIES[normalizeCategory(exp.category)] || CATEGORIES["Other"];
         const groupMeta = getGroupBadgeMeta(exp.spendingGroup);
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        const isPdf = exp.attachmentType === 'application/pdf';
+        const hasImg = Boolean(exp.receiptImage || (!isPdf && exp.attachmentData));
+
         return `
           <div onclick="openExpenseDetail('${exp.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 -mx-2 px-2 rounded-xl transition-colors">
             <div class="flex items-center gap-3 min-w-0">
@@ -1747,10 +2187,11 @@ Analyze this receipt image and extract the following fields accurately:
               <div class="min-w-0">
                 <div class="text-sm font-semibold text-slate-900 truncate flex items-center gap-1.5">
                   <span>${escapeHtml(exp.merchant)}</span>
-                  ${exp.receiptImage ? `<i data-lucide="paperclip" class="w-3 h-3 text-emerald-600 shrink-0"></i>` : ''}
+                  ${isPdf ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 shrink-0">PDF</span>` : ''}
+                  ${hasImg ? `<i data-lucide="paperclip" class="w-3 h-3 text-emerald-600 shrink-0"></i>` : ''}
                 </div>
                 <div class="text-[11px] text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
-                  <span>${formatPrettyDate(exp.date)} • ${exp.category}</span>
+                  <span>${formatPrettyDate(exp.date)} • ${normalizeCategory(exp.category)}</span>
                   <span class="px-1.5 py-0.2 rounded border text-[10px] font-semibold ${groupMeta.badgeClass}">${groupMeta.label}</span>
                 </div>
               </div>
@@ -1818,14 +2259,12 @@ Analyze this receipt image and extract the following fields accurately:
       document.getElementById('dashTotalTax').textContent = `RM ${formatCurrency(totalTax)}`;
       document.getElementById('dashTxCountBadge').textContent = `${periodExpenses.length} ${periodExpenses.length === 1 ? 'entry' : 'entries'}`;
 
-      // Claims Card Update
       document.getElementById('claimsReceiptCountBadge').textContent = `${sharedCount} shared`;
       document.getElementById('dashBroTotalClaim').textContent = `RM ${formatCurrency(totalBroClaim)}`;
       document.getElementById('dashBroBreakdownText').textContent = `Bro (50%): RM ${formatCurrency(broFromBroOnly)} • Bro & Wife (1/3): RM ${formatCurrency(broFromBroWife)}`;
       document.getElementById('dashWifeTotalClaim').textContent = `RM ${formatCurrency(totalWifeClaim)}`;
       document.getElementById('dashWifeBreakdownText').textContent = `From Family (Bro & Wife) 3-way split`;
 
-      // Progress Bar Styling
       const bar = document.getElementById('budgetProgressBar');
       bar.style.width = `${pct}%`;
       if (pct >= 100) {
@@ -1836,7 +2275,6 @@ Analyze this receipt image and extract the following fields accurately:
         bar.className = "h-full rounded-full bg-emerald-500 transition-all duration-500";
       }
 
-      // Stat 1 & Stat 2 labels + values adapt cleanly between Single Month and All Time
       const stat1Label = document.getElementById('dashStat1Label');
       const stat2Label = document.getElementById('dashStat2Label');
       const remEl = document.getElementById('dashRemaining');
@@ -1887,13 +2325,12 @@ Analyze this receipt image and extract the following fields accurately:
         }
       }
 
-      // Category Breakdown (Using Your Net Personal Cost)
       const breakdownContainer = document.getElementById('categoryBreakdownList');
       if (periodExpenses.length === 0) {
         breakdownContainer.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
             <p class="text-sm font-medium text-slate-600">No expenses for ${periodLabel}</p>
-            <p class="text-xs text-slate-400 mt-1">Tap Entry to snap a receipt or log spending.</p>
+            <p class="text-xs text-slate-400 mt-1">Tap Entry to snap a receipt, upload a PDF bill, or add a recurring item above.</p>
           </div>
         `;
         return;
@@ -1901,7 +2338,7 @@ Analyze this receipt image and extract the following fields accurately:
 
       const totalsByCat = {};
       periodExpenses.forEach(exp => {
-        const catKey = CATEGORIES[exp.category] ? exp.category : 'Other';
+        const catKey = normalizeCategory(exp.category);
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
         totalsByCat[catKey] = (totalsByCat[catKey] || 0) + split.yourShare;
       });
@@ -1944,11 +2381,10 @@ Analyze this receipt image and extract the following fields accurately:
       });
 
       if (relevant.length === 0) {
-        showToast(`No shared receipts for ${person} in ${periodLabel}.`, "info");
+        showToast(`No shared entries for ${person} in ${periodLabel}.`, "info");
         return;
       }
 
-      // Sort chronologically oldest-to-newest for clean statement reading
       const ordered = [...relevant].sort((a, b) => a.date.localeCompare(b.date));
       let totalOwed = 0;
 
@@ -2015,7 +2451,7 @@ Analyze this receipt image and extract the following fields accurately:
         list = list.filter(exp => normalizeGroup(exp.spendingGroup) === state.historyGroupFilter);
       }
       if (catFilter !== 'ALL') {
-        list = list.filter(exp => exp.category === catFilter);
+        list = list.filter(exp => normalizeCategory(exp.category) === catFilter);
       }
       if (query) {
         list = list.filter(exp =>
@@ -2024,7 +2460,6 @@ Analyze this receipt image and extract the following fields accurately:
         );
       }
 
-      // Apply selected sort order
       list.sort((a, b) => {
         if (sortMode === 'OLDEST') {
           if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -2036,12 +2471,10 @@ Analyze this receipt image and extract the following fields accurately:
         if (sortMode === 'LOWEST') {
           return Number(a.amount || 0) - Number(b.amount || 0);
         }
-        // Default: NEWEST
         if (b.date !== a.date) return b.date.localeCompare(a.date);
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
-      // Update Filtered Vault Summary Strip
       let subtotalPaid = 0;
       let subtotalNet = 0;
       list.forEach(exp => {
@@ -2049,7 +2482,7 @@ Analyze this receipt image and extract the following fields accurately:
         subtotalPaid += split.total;
         subtotalNet += split.yourShare;
       });
-      document.getElementById('vaultFilteredCountText').textContent = `${list.length} ${list.length === 1 ? 'receipt' : 'receipts'} (${getActivePeriodLabel()})`;
+      document.getElementById('vaultFilteredCountText').textContent = `${list.length} ${list.length === 1 ? 'entry' : 'entries'} (${getActivePeriodLabel()})`;
       document.getElementById('vaultSubtotalPaid').textContent = `RM ${formatCurrency(subtotalPaid)}`;
       document.getElementById('vaultSubtotalNet').textContent = `RM ${formatCurrency(subtotalNet)}`;
 
@@ -2059,8 +2492,8 @@ Analyze this receipt image and extract the following fields accurately:
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
               <i data-lucide="receipt" class="w-6 h-6"></i>
             </div>
-            <h4 class="text-sm font-bold text-slate-800">No matching receipts</h4>
-            <p class="text-xs text-slate-500 mt-1">Try switching between This Month, Last Month, or All Time above.</p>
+            <h4 class="text-sm font-bold text-slate-800">No matching entries</h4>
+            <p class="text-xs text-slate-500 mt-1">Try switching the period dropdown or clearing your filters above.</p>
           </div>
         `;
         lucide.createIcons();
@@ -2068,9 +2501,13 @@ Analyze this receipt image and extract the following fields accurately:
       }
 
       container.innerHTML = list.map(exp => {
-        const meta = CATEGORIES[exp.category] || CATEGORIES["Other"];
+        const catName = normalizeCategory(exp.category);
+        const meta = CATEGORIES[catName] || CATEGORIES["Other"];
         const groupMeta = getGroupBadgeMeta(exp.spendingGroup);
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        const isPdf = exp.attachmentType === 'application/pdf';
+        const hasImg = Boolean(exp.receiptImage || (!isPdf && exp.attachmentData));
+        const isRecurring = Boolean(exp.recurringId);
 
         let claimSubline = '';
         if (split.group === 'Family (Bro)') {
@@ -2089,8 +2526,18 @@ Analyze this receipt image and extract the following fields accurately:
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(exp.merchant)}</span>
                   <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${groupMeta.badgeClass} shrink-0">${groupMeta.label}</span>
-                  ${exp.receiptImage ? `
-                    <span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0" title="Receipt attached">
+                  ${isRecurring ? `
+                    <span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/70 shrink-0" title="Auto-posted recurring">
+                      <i data-lucide="repeat" class="w-2.5 h-2.5"></i> Recurring
+                    </span>
+                  ` : ''}
+                  ${isPdf ? `
+                    <span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 shrink-0" title="PDF Bill attached">
+                      <i data-lucide="file-text" class="w-2.5 h-2.5"></i> PDF
+                    </span>
+                  ` : ''}
+                  ${hasImg ? `
+                    <span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0" title="Receipt photo attached">
                       <i data-lucide="image" class="w-2.5 h-2.5"></i>
                     </span>
                   ` : ''}
@@ -2098,7 +2545,7 @@ Analyze this receipt image and extract the following fields accurately:
                 <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
                   <span class="font-medium text-slate-600">${formatPrettyDate(exp.date)}</span>
                   <span>•</span>
-                  <span class="truncate">${exp.category}</span>
+                  <span class="truncate">${catName}</span>
                 </div>
                 ${exp.notes ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(exp.notes)}</p>` : ''}
               </div>
@@ -2134,23 +2581,26 @@ Analyze this receipt image and extract the following fields accurately:
         "Bro Claim (MYR)",
         "Wife Claim (MYR)",
         "SST/Tax (MYR)",
+        "Recurring",
         "Items/Notes",
-        "Has Receipt"
+        "Attachment"
       ];
       const rows = list.map(exp => {
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        const attLabel = exp.attachmentType === 'application/pdf' ? 'PDF' : (exp.receiptImage || exp.attachmentData ? 'Photo' : 'None');
         return [
           exp.date,
           `"${(exp.merchant || '').replace(/"/g, '""')}"`,
           `"${split.group}"`,
-          `"${exp.category}"`,
+          `"${normalizeCategory(exp.category)}"`,
           Number(split.total).toFixed(2),
           Number(split.yourShare).toFixed(2),
           Number(split.broClaim).toFixed(2),
           Number(split.wifeClaim).toFixed(2),
           Number(exp.tax || 0).toFixed(2),
+          exp.recurringId ? "Yes" : "No",
           `"${(exp.notes || '').replace(/"/g, '""')}"`,
-          exp.receiptImage ? "Yes" : "No"
+          attLabel
         ];
       });
 
@@ -2162,21 +2612,26 @@ Analyze this receipt image and extract the following fields accurately:
     };
 
     window.exportFullBackupJSON = async () => {
-      const allExpenses = await dbGetAllExpenses();
+      const [allExpenses, allRecurring] = await Promise.all([
+        dbGetAll(STORE_EXPENSES),
+        dbGetAll(STORE_RECURRING)
+      ]);
+
       const backupPayload = {
         app: "RinggitSnap",
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         settings: {
           monthlyBudgetMyr: state.monthlyBudget
         },
+        recurring: allRecurring,
         expenses: allExpenses
       };
 
       const jsonStr = JSON.stringify(backupPayload, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json' });
       triggerFileDownload(blob, `RinggitSnap_Backup_${getTodayYYYYMMDD()}.json`);
-      showToast(`Exported full backup (${allExpenses.length} receipts)`, "success");
+      showToast(`Exported backup (${allExpenses.length} entries, ${allRecurring.length} recurring)`, "success");
     };
 
     window.handleImportBackupJSON = async (e) => {
@@ -2193,24 +2648,31 @@ Analyze this receipt image and extract the following fields accurately:
           return;
         }
 
-        // Restore budget if present
         if (parsed.settings && parsed.settings.monthlyBudgetMyr > 0) {
           state.monthlyBudget = Number(parsed.settings.monthlyBudgetMyr);
           localStorage.setItem(LS_BUDGET_KEY, String(state.monthlyBudget));
         }
 
-        // Upsert every expense into IndexedDB
-        let restoredCount = 0;
+        let restoredExpCount = 0;
         for (const item of parsed.expenses) {
           if (item && item.id && item.merchant && item.date) {
-            await dbPutExpense(item);
-            restoredCount++;
+            await dbPut(STORE_EXPENSES, item);
+            restoredExpCount++;
           }
         }
 
-        await reloadExpensesFromDB();
-        document.getElementById('totalStoredCountBadge').textContent = `${state.expenses.length} total receipts`;
-        showToast(`Restored ${restoredCount} receipts successfully!`, "success");
+        let restoredRecCount = 0;
+        if (Array.isArray(parsed.recurring)) {
+          for (const rec of parsed.recurring) {
+            if (rec && rec.id && rec.merchant) {
+              await dbPut(STORE_RECURRING, rec);
+              restoredRecCount++;
+            }
+          }
+        }
+
+        await reloadAllFromDB();
+        showToast(`Restored ${restoredExpCount} entries & ${restoredRecCount} recurring items!`, "success");
       } catch (err) {
         console.error("Restore error:", err);
         showToast("Could not read JSON backup file.", "error");
@@ -2237,17 +2699,17 @@ Analyze this receipt image and extract the following fields accurately:
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
-          btn.className = "nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm";
+          btn.className = "nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm cursor-pointer";
         } else {
-          btn.className = "nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+          btn.className = "nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
         }
       });
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
-          btn.className = "mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-emerald-600 font-semibold";
+          btn.className = "mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-emerald-600 font-semibold cursor-pointer";
         } else {
-          btn.className = "mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium";
+          btn.className = "mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium cursor-pointer";
         }
       });
 
@@ -2298,7 +2760,8 @@ Analyze this receipt image and extract the following fields accurately:
       lucide.createIcons();
       try {
         await openDatabase();
-        await reloadExpensesFromDB();
+        await reloadAllFromDB();
+        await processDueRecurringExpenses();
       } catch (err) {
         console.error("Failed to open IndexedDB:", err);
         showToast("Storage initialization warning", "error");
