@@ -84,27 +84,27 @@
       <!-- Desktop/Tablet Top Nav -->
       <nav class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl">
         <button onclick="switchTab('capture')" data-tab="capture" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
-    <!-- Global Month & Period Selector Strip -->
-    <div class="bg-slate-50/90 border-t border-slate-200/60">
-      <div class="max-w-2xl mx-auto px-4 py-2 space-y-2">
-        <!-- Month Stepper Row -->
-        <div class="flex items-center justify-between">
-          <button type="button" onclick="shiftMonth(-1)" aria-label="Previous month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-          </button>
+          Entry
+        </button>
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Budget
+        </button>
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Vault
+        </button>
+      </nav>
 
-          <div class="flex items-center gap-2">
-            <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span id="headerMonthDisplay" class="text-xs font-bold text-slate-800 tracking-wide">December 2026</span>
-            <span id="customMonthTag" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600">Custom</span>
-            <input type="month" id="globalMonthPicker" class="sr-only" />
-          </div>
+      <!-- AI Key & Settings Status Pill -->
+      <button type="button" onclick="openSettingsModal()" id="headerSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
+        <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span id="aiHeaderBadgeText">Setup AI Key</span>
+        <i data-lucide="settings" class="w-3.5 h-3.5 opacity-75"></i>
+      </button>
+    </div>
+  </header>
 
-          <button type="button" onclick="shiftMonth(1)" aria-label="Next month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
         <!-- Quick Period Switch Pills (This Month | Last Month | All Time) -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/70 border border-slate-200/80">
           <button type="button" onclick="setPeriodMode('THIS_MONTH')" data-period="THIS_MONTH"
@@ -343,6 +343,26 @@
     <!-- ==================== TAB 2: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-view hidden space-y-5">
 
+      <!-- Clean Period Selector Bar (Under Dashboard) -->
+      <div class="bg-white rounded-2xl p-2.5 shadow-2xs border border-slate-200/80 flex items-center justify-between gap-2">
+        <button type="button" onclick="shiftMonth(-1)" aria-label="Previous month" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all cursor-pointer shrink-0">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="relative flex-1 max-w-xs mx-auto">
+          <i data-lucide="calendar" class="w-4 h-4 text-emerald-600 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <select id="dashPeriodSelect" onchange="handlePeriodDropdownChange(this.value)" aria-label="Select Dashboard Period"
+            class="w-full appearance-none pl-9 pr-8 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800 text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer transition-colors">
+            <!-- Populated dynamically with All Time & Months -->
+          </select>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+        </div>
+
+        <button type="button" onclick="shiftMonth(1)" aria-label="Next month" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all cursor-pointer shrink-0">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
       <!-- Monthly Budget Overview Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-start justify-between gap-2 mb-4">
@@ -453,6 +473,26 @@
 
     <!-- ==================== TAB 3: HISTORY & VAULT ==================== -->
     <section id="tab-history" class="tab-view hidden space-y-4">
+
+      <!-- Clean Period Selector Bar (Synced with Dashboard) -->
+      <div class="bg-white rounded-2xl p-2.5 shadow-2xs border border-slate-200/80 flex items-center justify-between gap-2">
+        <button type="button" onclick="shiftMonth(-1)" aria-label="Previous month" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all cursor-pointer shrink-0">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="relative flex-1 max-w-xs mx-auto">
+          <i data-lucide="calendar" class="w-4 h-4 text-emerald-600 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <select id="vaultPeriodSelect" onchange="handlePeriodDropdownChange(this.value)" aria-label="Select Vault Period"
+            class="w-full appearance-none pl-9 pr-8 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 text-xs sm:text-sm font-bold text-slate-800 text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer transition-colors">
+            <!-- Populated dynamically with All Time & Months -->
+          </select>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+        </div>
+
+        <button type="button" onclick="shiftMonth(1)" aria-label="Next month" class="w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-all cursor-pointer shrink-0">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
 
       <!-- Search, Filter & Export Controls -->
       <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
@@ -1067,42 +1107,79 @@
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
       state.selectedMonth = getTodayYYYYMM();
       state.periodMode = 'THIS_MONTH';
-      updateMonthHeaderUI();
+      updatePeriodDropdownsUI();
     }
 
-    function updateMonthHeaderUI() {
-      const headerDisplay = document.getElementById('headerMonthDisplay');
-      const customTag = document.getElementById('customMonthTag');
-
-      if (state.periodMode === 'ALL_TIME') {
-        headerDisplay.textContent = 'All-Time Overall';
-        customTag.classList.add('hidden');
-      } else {
-        headerDisplay.textContent = formatPrettyMonth(state.selectedMonth);
-        document.getElementById('globalMonthPicker').value = state.selectedMonth;
-        if (state.periodMode === 'CUSTOM_MONTH') {
-          customTag.classList.remove('hidden');
-        } else {
-          customTag.classList.add('hidden');
-        }
+    function buildAvailableMonthsList() {
+      const monthSet = new Set();
+      const currentMonth = getTodayYYYYMM();
+      monthSet.add(currentMonth);
+      if (state.selectedMonth && /^\d{4}-\d{2}$/.test(state.selectedMonth)) {
+        monthSet.add(state.selectedMonth);
       }
+      // Include recent 3 months so user can easily browse past months even before logging
+      for (let i = 1; i <= 3; i++) {
+        monthSet.add(getOffsetYYYYMM(-i));
+      }
+      // Include every month present in saved expenses
+      state.expenses.forEach(exp => {
+        if (exp.date && exp.date.length >= 7) {
+          monthSet.add(exp.date.slice(0, 7));
+        }
+      });
+      return Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+    }
 
-      document.querySelectorAll('.period-pill-btn').forEach(btn => {
-        const isActive = btn.dataset.period === state.periodMode;
-        btn.className = isActive
-          ? "period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all bg-white text-emerald-700 shadow-2xs cursor-pointer"
-          : "period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
+    function updatePeriodDropdownsUI() {
+      const months = buildAvailableMonthsList();
+      const currentMonth = getTodayYYYYMM();
+      const currentVal = state.periodMode === 'ALL_TIME' ? 'ALL_TIME' : state.selectedMonth;
+
+      const optionsHtml = [
+        `<option value="ALL_TIME">All Time (Overall)</option>`,
+        ...months.map(m => {
+          const suffix = m === currentMonth ? ' (Current)' : '';
+          return `<option value="${m}">${formatPrettyMonth(m)}${suffix}</option>`;
+        })
+      ].join('');
+
+      ['dashPeriodSelect', 'vaultPeriodSelect'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (el) {
+          el.innerHTML = optionsHtml;
+          el.value = currentVal;
+        }
       });
     }
 
-    window.setPeriodMode = (mode) => {
-      state.periodMode = mode;
-      if (mode === 'THIS_MONTH') {
-        state.selectedMonth = getTodayYYYYMM();
-      } else if (mode === 'LAST_MONTH') {
-        state.selectedMonth = getOffsetYYYYMM(-1);
+    window.handlePeriodDropdownChange = (val) => {
+      if (val === 'ALL_TIME') {
+        state.periodMode = 'ALL_TIME';
+      } else {
+        state.selectedMonth = val;
+        state.periodMode = 'CUSTOM_MONTH';
+        syncPeriodModeFromSelectedMonth();
       }
-      updateMonthHeaderUI();
+      updatePeriodDropdownsUI();
+      refreshAllViews();
+    };
+
+    window.shiftMonth = (delta) => {
+      if (state.periodMode === 'ALL_TIME') {
+        state.selectedMonth = getTodayYYYYMM();
+        state.periodMode = 'THIS_MONTH';
+        updatePeriodDropdownsUI();
+        refreshAllViews();
+        return;
+      }
+      const [y, m] = state.selectedMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      const newY = d.getFullYear();
+      const newM = String(d.getMonth() + 1).padStart(2, '0');
+      state.selectedMonth = `${newY}-${newM}`;
+      state.periodMode = 'CUSTOM_MONTH';
+      syncPeriodModeFromSelectedMonth();
+      updatePeriodDropdownsUI();
       refreshAllViews();
     };
 
@@ -1512,7 +1589,7 @@ Analyze this receipt image and extract the following fields accurately:
           state.periodMode = 'CUSTOM_MONTH';
           syncPeriodModeFromSelectedMonth();
         }
-        updateMonthHeaderUI();
+        updatePeriodDropdownsUI();
         await reloadExpensesFromDB();
         resetForm();
         showToast(`Saved RM ${amount.toFixed(2)} (${spendingGroup})`, "success");
@@ -1641,6 +1718,7 @@ Analyze this receipt image and extract the following fields accurately:
     }
 
     function refreshAllViews() {
+      updatePeriodDropdownsUI();
       renderMiniRecent();
       renderDashboard();
       renderHistory();
