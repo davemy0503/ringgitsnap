@@ -1020,6 +1020,11 @@
     const LS_DRIVE_SCHEDULE_KEY = 'ringgitsnap_drive_schedule';
     const LS_DRIVE_LAST_SYNC_KEY = 'ringgitsnap_drive_last_backup_ts';
 
+    // Legacy storage key aliases for automatic recovery across updates
+    const LEGACY_API_KEYS = ['ringgitsnap_api_key', 'gemini_api_key', 'GEMINI_API_KEY', 'apiKey'];
+    const LEGACY_BUDGET_KEYS = ['ringgitsnap_budget', 'monthlyBudget', 'budget_goal'];
+    const LEGACY_DB_NAMES = ['ringgitsnap', 'RinggitSnap', 'ExpenseTrackerDB', 'kl_receipt_tracker', 'KLReceiptDB'];
+
     const CATEGORIES = {
       "Food & Mamak": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
       "Groceries": { icon: "🛒", color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700" },
@@ -1279,6 +1284,191 @@
       state.expenses = expenses;
       state.recurringItems = recurring;
       refreshAllViews();
+    }
+
+    // ==================== 2A. AUTOMATIC LEGACY DATA & API KEY RECOVERY ====================
+    async function discoverAndRecoverLegacyData() {
+      let recoveredKey = false;
+      let recoveredExpensesCount = 0;
+      let recoveredRecurringCount = 0;
+
+      // 1. Scan localStorage for any existing Gemini API key (starts with "AIza") or legacy budget/JSON arrays
+      try {
+        if (!state.apiKey) {
+          for (const k of LEGACY_API_KEYS) {
+            const val = (localStorage.getItem(k) || '').trim();
+            if (val.startsWith('AIza') && val.length > 20) {
+              state.apiKey = val;
+              localStorage.setItem(LS_API_KEY, val);
+              recoveredKey = true;
+              break;
+            }
+          }
+          if (!state.apiKey) {
+            for (let i = 0; i < localStorage.length; i++) {
+              const key = localStorage.key(i);
+              const val = (localStorage.getItem(key) || '').trim();
+              if (val.startsWith('AIza') && val.length > 20) {
+                state.apiKey = val;
+                localStorage.setItem(LS_API_KEY, val);
+                recoveredKey = true;
+                break;
+              }
+            }
+          }
+        }
+
+        if (!localStorage.getItem(LS_BUDGET_KEY)) {
+          for (const bk of LEGACY_BUDGET_KEYS) {
+            const bVal = Number(localStorage.getItem(bk));
+            if (bVal > 0) {
+              state.monthlyBudget = bVal;
+              localStorage.setItem(LS_BUDGET_KEY, String(bVal));
+              break;
+            }
+          }
+        }
+
+        // Check localStorage for any JSON array backups of expenses or recurring items
+        const existingExpIds = new Set((await dbGetAll(STORE_EXPENSES)).map(e => e.id));
+        const existingRecIds = new Set((await dbGetAll(STORE_RECURRING)).map(r => r.id));
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          const raw = localStorage.getItem(key);
+          if (!raw || (raw[0] !== '[' && raw[0] !== '{')) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.expenses) ? parsed.expenses : null);
+            if (Array.isArray(arr)) {
+              for (const item of arr) {
+                if (item && item.merchant && item.date && Number(item.amount) > 0) {
+                  const id = item.id || ('exp_mig_' + item.date + '_' + Math.random().toString(36).slice(2, 7));
+                  if (!existingExpIds.has(id)) {
+                    await dbPut(STORE_EXPENSES, { ...item, id });
+                    existingExpIds.add(id);
+                    recoveredExpensesCount++;
+                  }
+                }
+              }
+            }
+            if (parsed && Array.isArray(parsed.recurring)) {
+              for (const rec of parsed.recurring) {
+                if (rec && rec.merchant && Number(rec.amount) > 0) {
+                  const id = rec.id || ('rec_mig_' + Math.random().toString(36).slice(2, 7));
+                  if (!existingRecIds.has(id)) {
+                    await dbPut(STORE_RECURRING, { ...rec, id });
+                    existingRecIds.add(id);
+                    recoveredRecurringCount++;
+                  }
+                }
+              }
+            }
+          } catch (_) { /* skip non-JSON values */ }
+        }
+
+        // 2. Discover other IndexedDB databases on the same origin and migrate records
+        const dbNamesToInspect = new Set(LEGACY_DB_NAMES);
+        if (typeof indexedDB.databases === 'function') {
+          try {
+            const dbs = await indexedDB.databases();
+            dbs.forEach(info => {
+              if (info && info.name && info.name !== DB_NAME) {
+                dbNamesToInspect.add(info.name);
+              }
+            });
+          } catch (_) { /* Safari/Firefox fallback uses LEGACY_DB_NAMES */ }
+        }
+
+        for (const legacyName of dbNamesToInspect) {
+          if (legacyName === DB_NAME) continue;
+          const legacyRecords = await readAllStoresFromLegacyDB(legacyName);
+          for (const rec of legacyRecords.expenses) {
+            const id = rec.id || ('exp_idb_' + rec.date + '_' + Math.random().toString(36).slice(2, 7));
+            if (!existingExpIds.has(id)) {
+              await dbPut(STORE_EXPENSES, { ...rec, id });
+              existingExpIds.add(id);
+              recoveredExpensesCount++;
+            }
+          }
+          for (const rItem of legacyRecords.recurring) {
+            const id = rItem.id || ('rec_idb_' + Math.random().toString(36).slice(2, 7));
+            if (!existingRecIds.has(id)) {
+              await dbPut(STORE_RECURRING, { ...rItem, id });
+              existingRecIds.add(id);
+              recoveredRecurringCount++;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Legacy recovery check skipped:', err);
+      }
+
+      if (recoveredKey) {
+        updateAiKeyUIState();
+      }
+      if (recoveredExpensesCount > 0 || recoveredRecurringCount > 0) {
+        await reloadAllFromDB();
+      }
+      if (recoveredKey || recoveredExpensesCount > 0 || recoveredRecurringCount > 0) {
+        const parts = [];
+        if (recoveredKey) parts.push('API key');
+        if (recoveredExpensesCount > 0) parts.push(`${recoveredExpensesCount} entries`);
+        if (recoveredRecurringCount > 0) parts.push(`${recoveredRecurringCount} recurring`);
+        showToast(`Recovered previous ${parts.join(' & ')}!`, 'success');
+      }
+    }
+
+    function readAllStoresFromLegacyDB(dbName) {
+      return new Promise((resolve) => {
+        const result = { expenses: [], recurring: [] };
+        let opened = false;
+        try {
+          const req = indexedDB.open(dbName);
+          req.onupgradeneeded = (e) => {
+            // Abort if DB did not actually exist so we don't leave empty legacy DBs behind
+            e.target.transaction.abort();
+          };
+          req.onsuccess = (e) => {
+            opened = true;
+            const legacyDb = e.target.result;
+            const storeNames = Array.from(legacyDb.objectStoreNames);
+            if (storeNames.length === 0) {
+              legacyDb.close();
+              return resolve(result);
+            }
+            let pending = storeNames.length;
+            storeNames.forEach(sName => {
+              try {
+                const tx = legacyDb.transaction(sName, 'readonly');
+                const getAllReq = tx.objectStore(sName).getAll();
+                getAllReq.onsuccess = () => {
+                  const rows = getAllReq.result || [];
+                  rows.forEach(row => {
+                    if (row && typeof row === 'object') {
+                      if (row.merchant && row.date && Number(row.amount) > 0) {
+                        result.expenses.push(row);
+                      } else if (row.merchant && row.dayOfMonth && Number(row.amount) > 0) {
+                        result.recurring.push(row);
+                      }
+                    }
+                  });
+                  if (--pending === 0) { legacyDb.close(); resolve(result); }
+                };
+                getAllReq.onerror = () => {
+                  if (--pending === 0) { legacyDb.close(); resolve(result); }
+                };
+              } catch (_) {
+                if (--pending === 0) { legacyDb.close(); resolve(result); }
+              }
+            });
+          };
+          req.onerror = () => resolve(result);
+          req.onblocked = () => resolve(result);
+        } catch (_) {
+          if (!opened) resolve(result);
+        }
+      });
     }
 
     // ==================== 2B. MONTHLY RECURRING AUTO-POSTING ENGINE ====================
@@ -1649,6 +1839,18 @@
     }
 
     window.toggleApiKeyVisibility = () => {
+      const input = document.getElementById('apiKeyInput');
+      const icon = document.getElementById('apiKeyEyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    };
+
     window.exportDataOnlyJSON = async () => {
       const backupPayload = await buildDataOnlyBackupPayload();
       const jsonStr = JSON.stringify(backupPayload, null, 2);
@@ -3021,6 +3223,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
       try {
         await openDatabase();
         await reloadAllFromDB();
+        await discoverAndRecoverLegacyData();
         await processDueRecurringExpenses();
         await checkAndRunScheduledDriveBackup();
       } catch (err) {
