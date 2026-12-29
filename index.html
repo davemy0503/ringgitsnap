@@ -665,31 +665,86 @@
         </div>
       </div>
 
-      <!-- Section C: Export CSV & Full JSON Backup / Restore -->
+      <!-- Section C: Google Drive Auto-Backup (Data Only) -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-slate-900">3. Google Drive Auto-Backup</h2>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70">Data Only</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Silently backs up your ledger & recurring bills (without heavy images/PDFs) to Google Drive</p>
+          </div>
+          <span id="driveScheduleBadge" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Off</span>
+        </div>
+
+        <div>
+          <label for="driveWebhookUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+          <input type="url" id="driveWebhookUrlInput" placeholder="Paste your Google Apps Script Web App URL here" autocomplete="off"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="driveScheduleSelect" class="block text-xs font-semibold text-slate-700 mb-1">Auto-Backup Schedule</label>
+            <select id="driveScheduleSelect"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="OFF">Off (Manual Only)</option>
+              <option value="WEEKLY">Weekly (Every 7 Days)</option>
+              <option value="MONTHLY">Monthly (Every 30 Days)</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 flex flex-col justify-center">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Last Drive Backup</span>
+            <span id="lastDriveBackupLabel" class="text-xs font-bold text-slate-800 mt-0.5 truncate">Never backed up</span>
+          </div>
+        </div>
+
+        <div id="driveBackupFeedback" class="hidden text-xs p-3 rounded-xl font-medium"></div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button type="button" onclick="saveDriveBackupSettings()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Save Drive Settings</span>
+          </button>
+          <button type="button" id="backupDriveNowBtn" onclick="triggerGoogleDriveBackup(false)" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span>Backup to Drive Now</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section D: Local Export CSV & JSON Backup / Restore -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-bold text-slate-900">3. Backup, Restore & Export</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Includes all receipts, PDFs, recurring items & settings</p>
+            <h2 class="text-base font-bold text-slate-900">4. Local Backup, Restore & Export</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Download CSV spreadsheets or JSON snapshots to your device</p>
           </div>
           <span id="totalStoredCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 entries</span>
         </div>
 
         <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportBackupJSON(event)" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <button type="button" onclick="exportToCSV()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <button type="button" onclick="exportToCSV()" class="py-2.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
             <span>Export CSV</span>
           </button>
 
-          <button type="button" onclick="exportFullBackupJSON()" class="py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Backup JSON</span>
+          <button type="button" onclick="exportDataOnlyJSON()" class="py-2.5 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="file-code" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Data JSON</span>
           </button>
 
-          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-            <i data-lucide="upload" class="w-4 h-4"></i>
+          <button type="button" onclick="exportFullBackupJSON()" class="py-2.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Full JSON</span>
+          </button>
+
+          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" class="py-2.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Restore JSON</span>
           </button>
         </div>
@@ -961,6 +1016,9 @@
 
     const LS_BUDGET_KEY = 'ringgitsnap_budget_myr';
     const LS_API_KEY = 'ringgitsnap_gemini_api_key';
+    const LS_DRIVE_URL_KEY = 'ringgitsnap_drive_webhook_url';
+    const LS_DRIVE_SCHEDULE_KEY = 'ringgitsnap_drive_schedule';
+    const LS_DRIVE_LAST_SYNC_KEY = 'ringgitsnap_drive_last_backup_ts';
 
     const CATEGORIES = {
       "Food & Mamak": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
@@ -981,6 +1039,9 @@
       recurringItems: [],
       monthlyBudget: Number(localStorage.getItem(LS_BUDGET_KEY)) || 3500,
       apiKey: (localStorage.getItem(LS_API_KEY) || '').trim(),
+      driveWebhookUrl: (localStorage.getItem(LS_DRIVE_URL_KEY) || '').trim(),
+      driveSchedule: localStorage.getItem(LS_DRIVE_SCHEDULE_KEY) || 'OFF',
+      lastDriveBackupTs: Number(localStorage.getItem(LS_DRIVE_LAST_SYNC_KEY)) || 0,
       selectedMonth: getTodayYYYYMM(),
       periodMode: 'MONTH', // 'MONTH' | 'ALL_TIME'
       historyGroupFilter: 'ALL',
@@ -1406,19 +1467,218 @@
       document.getElementById('apiKeyInput').value = state.apiKey;
       document.getElementById('budgetGoalInput').value = state.monthlyBudget;
       document.getElementById('totalStoredCountBadge').textContent = `${state.expenses.length} entries • ${state.recurringItems.length} recurring`;
+      syncDriveBackupUI();
+    }
+
+    function syncDriveBackupUI() {
+      const urlInput = document.getElementById('driveWebhookUrlInput');
+      const schedSelect = document.getElementById('driveScheduleSelect');
+      const badge = document.getElementById('driveScheduleBadge');
+      const lastLabel = document.getElementById('lastDriveBackupLabel');
+
+      if (urlInput) urlInput.value = state.driveWebhookUrl;
+      if (schedSelect) schedSelect.value = state.driveSchedule || 'OFF';
+
+      if (badge) {
+        if (state.driveSchedule === 'WEEKLY' && state.driveWebhookUrl) {
+          badge.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          badge.textContent = "Weekly Auto";
+        } else if (state.driveSchedule === 'MONTHLY' && state.driveWebhookUrl) {
+          badge.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          badge.textContent = "Monthly Auto";
+        } else if (state.driveWebhookUrl) {
+          badge.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200";
+          badge.textContent = "Manual Ready";
+        } else {
+          badge.className = "shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
+          badge.textContent = "Off";
+        }
+      }
+
+      if (lastLabel) {
+        if (state.lastDriveBackupTs > 0) {
+          const d = new Date(state.lastDriveBackupTs);
+          lastLabel.textContent = d.toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) + ' • ' + d.toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' });
+        } else {
+          lastLabel.textContent = "Never backed up";
+        }
+      }
+    }
+
+    window.saveDriveBackupSettings = () => {
+      const urlVal = document.getElementById('driveWebhookUrlInput').value.trim();
+      const schedVal = document.getElementById('driveScheduleSelect').value;
+
+      if (urlVal && !urlVal.startsWith('https://script.google.com/')) {
+        showToast("Please enter a valid https://script.google.com/... Web App URL.", "error");
+        return;
+      }
+
+      state.driveWebhookUrl = urlVal;
+      state.driveSchedule = schedVal;
+
+      if (urlVal) localStorage.setItem(LS_DRIVE_URL_KEY, urlVal);
+      else localStorage.removeItem(LS_DRIVE_URL_KEY);
+
+      localStorage.setItem(LS_DRIVE_SCHEDULE_KEY, schedVal);
+      syncDriveBackupUI();
+      showToast("Google Drive backup settings saved!", "success");
+    };
+
+    async function buildDataOnlyBackupPayload() {
+      const [allExpenses, allRecurring] = await Promise.all([
+        dbGetAll(STORE_EXPENSES),
+        dbGetAll(STORE_RECURRING)
+      ]);
+
+      // Strip heavy base64 images & PDFs while preserving attachment metadata
+      const lightweightExpenses = allExpenses.map(exp => {
+        const hasAttachment = Boolean(exp.receiptImage || exp.attachmentData);
+        const cleanExp = { ...exp };
+        delete cleanExp.receiptImage;
+        delete cleanExp.attachmentData;
+        if (hasAttachment) {
+          cleanExp.hadAttachment = true;
+        }
+        return cleanExp;
+      });
+
+      return {
+        app: "RinggitSnap",
+        backupType: "data-only",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        settings: {
+          monthlyBudgetMyr: state.monthlyBudget
+        },
+        recurring: allRecurring,
+        expenses: lightweightExpenses
+      };
+    }
+
+    window.triggerGoogleDriveBackup = async (isSilentAuto = false) => {
+      const urlInputEl = document.getElementById('driveWebhookUrlInput');
+      const targetUrl = (!isSilentAuto && urlInputEl && urlInputEl.value.trim())
+        ? urlInputEl.value.trim()
+        : state.driveWebhookUrl;
+
+      const feedbackEl = document.getElementById('driveBackupFeedback');
+      const nowBtn = document.getElementById('backupDriveNowBtn');
+
+      if (!targetUrl) {
+        if (!isSilentAuto) {
+          showToast("Paste your Google Apps Script Web App URL first.", "error");
+        }
+        return false;
+      }
+
+      if (!isSilentAuto && urlInputEl) {
+        state.driveWebhookUrl = targetUrl;
+        localStorage.setItem(LS_DRIVE_URL_KEY, targetUrl);
+        const schedSelect = document.getElementById('driveScheduleSelect');
+        if (schedSelect) {
+          state.driveSchedule = schedSelect.value;
+          localStorage.setItem(LS_DRIVE_SCHEDULE_KEY, state.driveSchedule);
+        }
+      }
+
+      if (!isSilentAuto && nowBtn) {
+        nowBtn.disabled = true;
+        nowBtn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Uploading Data...</span>`;
+        lucide.createIcons();
+      }
+
+      try {
+        const payload = await buildDataOnlyBackupPayload();
+
+        // Use mode: 'no-cors' + text/plain so Google Apps Script doPost(e) receives JSON cleanly without CORS redirect blocks
+        await fetch(targetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const nowTs = Date.now();
+        state.lastDriveBackupTs = nowTs;
+        localStorage.setItem(LS_DRIVE_LAST_SYNC_KEY, String(nowTs));
+        syncDriveBackupUI();
+
+        if (!isSilentAuto && feedbackEl) {
+          feedbackEl.className = "text-xs p-3 rounded-xl font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          feedbackEl.textContent = `Data-only backup sent (${payload.expenses.length} entries, ${payload.recurring.length} recurring)! Check your "RinggitSnap Backups" folder in Google Drive.`;
+          feedbackEl.classList.remove('hidden');
+          showToast("Data-only backup uploaded to Google Drive!", "success");
+        } else if (isSilentAuto) {
+          showToast(`Auto-backed up ${payload.expenses.length} records to Google Drive`, "info");
+        }
+        return true;
+      } catch (err) {
+        console.error("Google Drive backup error:", err);
+        if (!isSilentAuto && feedbackEl) {
+          feedbackEl.className = "text-xs p-3 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
+          feedbackEl.textContent = "Could not reach Google Apps Script URL. Check your internet connection and verify the Web App URL.";
+          feedbackEl.classList.remove('hidden');
+          showToast("Drive backup failed. Check your connection.", "error");
+        }
+        return false;
+      } finally {
+        if (!isSilentAuto && nowBtn) {
+          nowBtn.disabled = false;
+          nowBtn.innerHTML = `<i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i><span>Backup to Drive Now</span>`;
+          lucide.createIcons();
+        }
+      }
+    };
+
+    async function checkAndRunScheduledDriveBackup() {
+      if (!state.driveWebhookUrl || state.driveSchedule === 'OFF') return;
+      if (state.expenses.length === 0 && state.recurringItems.length === 0) return;
+
+      const intervalDays = state.driveSchedule === 'WEEKLY' ? 7 : (state.driveSchedule === 'MONTHLY' ? 30 : 0);
+      if (intervalDays <= 0) return;
+
+      const intervalMs = intervalDays * 24 * 60 * 60 * 1000;
+      const elapsedMs = Date.now() - (state.lastDriveBackupTs || 0);
+
+      if (elapsedMs >= intervalMs) {
+        await triggerGoogleDriveBackup(true);
+      }
     }
 
     window.toggleApiKeyVisibility = () => {
-      const inp = document.getElementById('apiKeyInput');
-      const icon = document.getElementById('apiKeyEyeIcon');
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.setAttribute('data-lucide', 'eye-off');
-      } else {
-        inp.type = 'password';
-        icon.setAttribute('data-lucide', 'eye');
-      }
-      lucide.createIcons();
+    window.exportDataOnlyJSON = async () => {
+      const backupPayload = await buildDataOnlyBackupPayload();
+      const jsonStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      triggerFileDownload(blob, `RinggitSnap_DataOnly_${getTodayYYYYMMDD()}.json`);
+      showToast(`Exported lightweight Data-Only JSON (${backupPayload.expenses.length} entries)`, "success");
+    };
+
+    window.exportFullBackupJSON = async () => {
+      const [allExpenses, allRecurring] = await Promise.all([
+        dbGetAll(STORE_EXPENSES),
+        dbGetAll(STORE_RECURRING)
+      ]);
+
+      const backupPayload = {
+        app: "RinggitSnap",
+        backupType: "full",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        settings: {
+          monthlyBudgetMyr: state.monthlyBudget
+        },
+        recurring: allRecurring,
+        expenses: allExpenses
+      };
+
+      const jsonStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      triggerFileDownload(blob, `RinggitSnap_FullBackup_${getTodayYYYYMMDD()}.json`);
+      showToast(`Exported full backup (${allExpenses.length} entries, ${allRecurring.length} recurring)`, "success");
     };
 
     window.saveApiKeySetting = () => {
@@ -2762,6 +3022,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
         await openDatabase();
         await reloadAllFromDB();
         await processDueRecurringExpenses();
+        await checkAndRunScheduledDriveBackup();
       } catch (err) {
         console.error("Failed to open IndexedDB:", err);
         showToast("Storage initialization warning", "error");
