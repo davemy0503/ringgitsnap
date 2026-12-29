@@ -42,7 +42,6 @@
       color: #0f172a; /* slate-900 */
       -webkit-tap-highlight-color: transparent;
     }
-    /* Hide scrollbars cleanly where needed */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -50,7 +49,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Subtle pulse animation for scanning */
     @keyframes scanline {
       0% { transform: translateY(0%); opacity: 0.2; }
       50% { opacity: 0.9; }
@@ -61,47 +59,71 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-24 sm:pb-8">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-28 sm:pb-10">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm shadow-emerald-600/20">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm shadow-emerald-600/20 shrink-0">
           <i data-lucide="receipt" class="w-5 h-5"></i>
         </div>
-        <div>
-          <h1 class="font-bold text-base tracking-tight text-slate-900 leading-none">RinggitSnap</h1>
-          <p class="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center gap-1">
-            <span>Kuala Lumpur • MYR</span>
-            <span id="syncIndicator" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400" title="Connecting..."></span>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base tracking-tight text-slate-900 leading-none truncate">RinggitSnap</h1>
+          <p class="text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-1">
+            <span>KL • MYR</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="Saved locally on device"></span>
           </p>
         </div>
       </div>
 
-      <!-- Desktop/Tablet Top Nav (Hidden on mobile, replaced by bottom nav) -->
+      <!-- Desktop/Tablet Top Nav -->
       <nav class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl">
-        <button onclick="switchTab('capture')" data-tab="capture" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+        <button onclick="switchTab('capture')" data-tab="capture" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
           Capture
         </button>
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
           Dashboard
         </button>
-        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
           History
         </button>
       </nav>
 
-      <!-- Quick Month Pill on Header -->
-      <div class="flex items-center">
-        <input type="month" id="globalMonthPicker" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer" />
+      <!-- Settings & AI Status Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSettingsModal()" id="headerSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
+          <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="aiHeaderBadgeText">Setup AI Key</span>
+          <i data-lucide="settings" class="w-3.5 h-3.5 ml-0.5 opacity-80"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Month Selector Strip -->
+    <div class="bg-slate-50/90 border-t border-slate-200/60">
+      <div class="max-w-2xl mx-auto px-4 py-2 flex items-center justify-between">
+        <button type="button" onclick="shiftMonth(-1)" aria-label="Previous month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span id="headerMonthDisplay" class="text-xs font-bold text-slate-800 tracking-wide">December 2026</span>
+          <input type="month" id="globalMonthPicker" class="sr-only" />
+        </div>
+
+        <button type="button" onclick="shiftMonth(1)" aria-label="Next month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Toast Notification Banner -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
-    <div id="toastBox" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3 text-sm font-medium">
+  <div id="toastContainer" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toastBox" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
       <i id="toastIcon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
       <span id="toastMessage">Saved successfully!</span>
     </div>
@@ -112,7 +134,25 @@
 
     <!-- ==================== TAB 1: CAPTURE ==================== -->
     <section id="tab-capture" class="tab-view space-y-5">
-      
+
+      <!-- Missing API Key Prompt Banner (Shown when key is empty) -->
+      <div id="missingKeyCallout" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold text-amber-900">Enable AI Receipt Auto-Fill</h3>
+            <p class="text-[11px] text-amber-800/90 mt-0.5 leading-relaxed">
+              Paste your free Google AI Studio key once to auto-read receipts. You can still type expenses manually anytime.
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="openSettingsModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer">
+          Paste Key
+        </button>
+      </div>
+
       <!-- Hero Snap / Upload Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
@@ -120,12 +160,12 @@
             <h2 class="text-lg font-bold text-slate-900">Record Expense</h2>
             <p class="text-xs text-slate-500">Snap a receipt for instant AI extraction or enter manually</p>
           </div>
-          <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Ready
+          <span id="captureAiPill" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60">
+            <i data-lucide="sparkles" class="w-3 h-3"></i> Manual Mode
           </span>
         </div>
 
-        <!-- Hidden File Input -->
+        <!-- Hidden File Inputs -->
         <input type="file" id="receiptFileInput" accept="image/*" capture="environment" class="hidden" />
         <input type="file" id="receiptGalleryInput" accept="image/*" class="hidden" />
 
@@ -137,17 +177,17 @@
             </div>
             <div class="text-left">
               <div class="text-sm font-bold leading-tight">Snap Receipt</div>
-              <div class="text-[11px] text-emerald-100 font-normal">Camera or Photo</div>
+              <div class="text-[11px] text-emerald-100 font-normal">Open Phone Camera</div>
             </div>
           </button>
 
           <button type="button" onclick="triggerGallery()" class="flex items-center justify-center gap-3 bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-800 font-semibold py-4 px-5 rounded-2xl border border-slate-200/80 transition-all cursor-pointer">
-            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-600 shadow-xs">
+            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-600 shadow-2xs">
               <i data-lucide="image-plus" class="w-5 h-5"></i>
             </div>
             <div class="text-left">
-              <div class="text-sm font-bold leading-tight">Upload File</div>
-              <div class="text-[11px] text-slate-500 font-normal">Gallery / Screenshot</div>
+              <div class="text-sm font-bold leading-tight">Upload Photo</div>
+              <div class="text-[11px] text-slate-500 font-normal">Gallery / TNG Screenshot</div>
             </div>
           </button>
         </div>
@@ -155,10 +195,10 @@
         <!-- Receipt Preview & AI Scanning Status -->
         <div id="receiptPreviewWrapper" class="hidden mt-5 pt-5 border-t border-slate-100">
           <div class="flex items-start gap-4">
-            <div class="relative w-24 h-32 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 group">
+            <div class="relative w-24 h-32 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
               <img id="receiptThumbnailImg" src="" alt="Receipt preview" class="w-full h-full object-cover" />
               <div id="scanningBeam" class="hidden absolute inset-0 bg-gradient-to-b from-transparent via-emerald-400/40 to-transparent h-1/2 w-full scan-overlay pointer-events-none"></div>
-              <button type="button" onclick="clearReceiptImage()" title="Remove image" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/70 text-white flex items-center justify-center hover:bg-rose-600 transition-colors">
+              <button type="button" onclick="clearReceiptImage()" title="Remove image" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors cursor-pointer">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -169,21 +209,26 @@
                 <span>Analyzing receipt with AI...</span>
               </div>
               <p id="aiStatusSubtext" class="text-xs text-slate-500 mt-1 leading-relaxed">
-                Reading merchant, date, SST, and total in RM. You can review or edit all fields below before saving.
+                Reading merchant, date, SST, and total in RM. Review or edit any field below before saving.
               </p>
-              <button type="button" id="retryAiBtn" onclick="reanalyzeCurrentImage()" class="hidden mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Retry AI Scan
-              </button>
+              <div class="flex flex-wrap gap-2 mt-2.5">
+                <button type="button" id="retryAiBtn" onclick="reanalyzeCurrentImage()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Scan with AI
+                </button>
+                <button type="button" id="setupKeyFromScanBtn" onclick="openSettingsModal()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                  <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Add API Key
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Expense Form (Works both after AI extraction and for quick manual entry) -->
+      <!-- Expense Form -->
       <form id="expenseForm" onsubmit="handleSaveExpense(event)" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Expense Details</h3>
-          <button type="button" onclick="resetForm()" class="text-xs font-medium text-slate-400 hover:text-slate-600">Clear Form</button>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Expense Details</h3>
+          <button type="button" onclick="resetForm()" class="text-xs font-medium text-slate-400 hover:text-slate-600 cursor-pointer">Clear Form</button>
         </div>
 
         <!-- Amount & SST Row -->
@@ -220,13 +265,13 @@
             <label for="inputCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category *</label>
             <select id="inputCategory" required
               class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
-              <option value="Food & Dining">🍜 Food & Dining</option>
+              <option value="Food & Mamak">🍜 Food & Mamak</option>
               <option value="Groceries">🛒 Groceries</option>
-              <option value="Transport & Grab/Petrol">🚗 Transport & Grab/Petrol</option>
+              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Utilities & Bills">⚡ Utilities & Bills</option>
               <option value="Shopping">🛍️ Shopping</option>
-              <option value="Business/Client Entertainment">💼 Business / Client Entertainment</option>
-              <option value="Health">🩺 Health & Pharmacy</option>
+              <option value="Health & Wellness">🩺 Health & Wellness</option>
+              <option value="Entertainment">🎬 Entertainment</option>
               <option value="Other">📦 Other</option>
             </select>
           </div>
@@ -238,10 +283,10 @@
           </div>
         </div>
 
-        <!-- Optional Notes -->
+        <!-- Optional Items / Notes -->
         <div>
-          <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Notes (Optional)</label>
-          <input type="text" id="inputNotes" placeholder="e.g., Lunch with client, weekly groceries, TNG reload"
+          <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Items / Notes (Optional)</label>
+          <input type="text" id="inputNotes" placeholder="e.g., Nasi lemak & kopi, RON95, weekly groceries"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
         </div>
 
@@ -258,10 +303,10 @@
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Latest Entries</h3>
-          <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">View All →</button>
+          <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 cursor-pointer">View All →</button>
         </div>
         <div id="miniRecentList" class="divide-y divide-slate-100">
-          <p class="text-xs text-slate-400 py-4 text-center">Loading recent expenses...</p>
+          <p class="text-xs text-slate-400 py-4 text-center">Loading local records...</p>
         </div>
       </div>
 
@@ -269,7 +314,7 @@
 
     <!-- ==================== TAB 2: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-view hidden space-y-5">
-      
+
       <!-- Monthly Budget Overview Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-start justify-between gap-2 mb-4">
@@ -281,7 +326,7 @@
             </div>
           </div>
 
-          <button onclick="openBudgetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span>Goal: <strong id="dashBudgetGoalLabel">RM 3,500</strong></span>
           </button>
@@ -330,22 +375,28 @@
 
     <!-- ==================== TAB 3: HISTORY & VAULT ==================== -->
     <section id="tab-history" class="tab-view hidden space-y-4">
-      
+
       <!-- Search, Filter & Export Controls -->
       <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-bold text-slate-900">Expense Ledger</h2>
-          <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs border border-emerald-200/60 transition-colors cursor-pointer">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Export CSV</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs border border-emerald-200/60 transition-colors cursor-pointer">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>CSV</span>
+            </button>
+            <button onclick="exportFullBackupJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200/80 transition-colors cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Backup JSON</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <!-- Search input -->
           <div class="relative sm:col-span-7">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Search merchant or notes..."
+            <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Search merchant or items..."
               class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
@@ -354,13 +405,13 @@
             <select id="historyCategoryFilter" onchange="renderHistory()"
               class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">All Categories</option>
-              <option value="Food & Dining">🍜 Food & Dining</option>
+              <option value="Food & Mamak">🍜 Food & Mamak</option>
               <option value="Groceries">🛒 Groceries</option>
-              <option value="Transport & Grab/Petrol">🚗 Transport & Grab/Petrol</option>
+              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Utilities & Bills">⚡ Utilities & Bills</option>
               <option value="Shopping">🛍️ Shopping</option>
-              <option value="Business/Client Entertainment">💼 Business / Client</option>
-              <option value="Health">🩺 Health</option>
+              <option value="Health & Wellness">🩺 Health & Wellness</option>
+              <option value="Entertainment">🎬 Entertainment</option>
               <option value="Other">📦 Other</option>
             </select>
           </div>
@@ -376,52 +427,125 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-    <button onclick="switchTab('capture')" data-tab="capture" class="mobile-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-emerald-600 font-semibold">
-      <i data-lucide="camera" class="w-5 h-5"></i>
-      <span class="text-[11px]">Capture</span>
+  <!-- Thumb-Friendly Mobile Bottom Navigation Bar with Center Snap Action -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+    <button onclick="switchTab('capture')" data-tab="capture" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-emerald-600 font-semibold">
+      <i data-lucide="edit-3" class="w-5 h-5"></i>
+      <span class="text-[10px]">Entry</span>
     </button>
-    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 font-medium">
+
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium">
       <i data-lucide="pie-chart" class="w-5 h-5"></i>
-      <span class="text-[11px]">Dashboard</span>
+      <span class="text-[10px]">Budget</span>
     </button>
-    <button onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 font-medium">
-      <i data-lucide="list-ordered" class="w-5 h-5"></i>
-      <span class="text-[11px]">History</span>
+
+    <!-- Prominent Floating-Style Center Snap Camera Button -->
+    <button type="button" onclick="quickSnapFromNav()" aria-label="Snap Receipt" class="-mt-6 w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center border-4 border-slate-50 transition-all cursor-pointer">
+      <i data-lucide="camera" class="w-6 h-6"></i>
+    </button>
+
+    <button onclick="switchTab('history')" data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium">
+      <i data-lucide="receipt" class="w-5 h-5"></i>
+      <span class="text-[10px]">Vault</span>
+    </button>
+
+    <button onclick="openSettingsModal()" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+      <span class="text-[10px]">Settings</span>
     </button>
   </nav>
 
-  <!-- ==================== MODAL 1: BUDGET GOAL SETTER ==================== -->
-  <div id="budgetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-xl border border-slate-100 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Monthly Budget Goal</h3>
-        <button onclick="closeBudgetModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800">
+  <!-- ==================== MODAL 1: SETTINGS, AI KEY & BACKUP/RESTORE ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">App Settings & Data</h3>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500">Set your target monthly spending limit in Malaysian Ringgit (MYR) to track safe daily allowances.</p>
-      
-      <div>
-        <label for="budgetGoalInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Monthly Limit (RM)</label>
+
+      <!-- Section A: Gemini API Key -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="apiKeyInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Google AI Studio Key</label>
+          <span id="modalKeyStatusPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Not Set</span>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Paste your free API key from <span class="font-semibold text-slate-700">aistudio.google.com</span> (supports <code class="bg-slate-100 px-1 rounded">AIza...</code> or <code class="bg-slate-100 px-1 rounded">AQ....</code> keys). Stored privately on your phone only.
+        </p>
+
         <div class="relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">RM</span>
-          <input type="number" id="budgetGoalInput" step="50" min="100" placeholder="3500"
-            class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-lg font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="password" id="apiKeyInput" placeholder="Paste your API key here..." autocomplete="off"
+            class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" onclick="toggleApiKeyVisibility()" title="Show/Hide Key" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+            <i id="apiKeyEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Test Result Feedback Box -->
+        <div id="apiTestFeedback" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+
+        <div class="flex gap-2 pt-0.5">
+          <button type="button" id="testApiKeyBtn" onclick="testGeminiApiKey()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span>Test Key</span>
+          </button>
+          <button type="button" onclick="saveApiKeySetting()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>Save Key</span>
+          </button>
         </div>
       </div>
 
-      <!-- Quick Presets -->
-      <div class="flex gap-2">
-        <button type="button" onclick="document.getElementById('budgetGoalInput').value = 2500" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">RM 2,500</button>
-        <button type="button" onclick="document.getElementById('budgetGoalInput').value = 3500" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">RM 3,500</button>
-        <button type="button" onclick="document.getElementById('budgetGoalInput').value = 5000" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">RM 5,000</button>
+      <!-- Section B: Monthly Budget Target -->
+      <div class="pt-4 border-t border-slate-100 space-y-2.5">
+        <label for="budgetGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Monthly Budget Target (MYR)</label>
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">RM</span>
+            <input type="number" id="budgetGoalInput" step="50" min="50" placeholder="3500"
+              class="w-full pl-11 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-base font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button type="button" onclick="saveBudgetGoal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs cursor-pointer">
+            Update
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="document.getElementById('budgetGoalInput').value = 2500" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">RM 2,500</button>
+          <button type="button" onclick="document.getElementById('budgetGoalInput').value = 3500" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">RM 3,500</button>
+          <button type="button" onclick="document.getElementById('budgetGoalInput').value = 5000" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">RM 5,000</button>
+        </div>
       </div>
 
-      <div class="pt-2 flex gap-2.5">
-        <button type="button" onclick="closeBudgetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Cancel</button>
-        <button type="button" onclick="saveBudgetGoal()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Save Goal</button>
+      <!-- Section C: Full Backup & Restore (JSON) -->
+      <div class="pt-4 border-t border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Safe Backup & Restore</span>
+          <span id="totalStoredCountBadge" class="text-[11px] font-semibold text-slate-500">0 total receipts</span>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Download a complete <code class="bg-slate-100 px-1 rounded">.json</code> backup (including all receipt photos & settings) before switching phones or updating versions.
+        </p>
+
+        <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportBackupJSON(event)" />
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="exportFullBackupJSON()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export Full Backup</span>
+          </button>
+
+          <button type="button" onclick="document.getElementById('restoreJsonInput').click()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200/80 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Restore Backup</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -431,15 +555,15 @@
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-base font-bold text-slate-900">Expense & Receipt Details</h3>
-        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800">
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Attached Receipt Image Viewer -->
       <div id="modalReceiptContainer" class="hidden">
-        <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center max-h-72">
-          <img id="modalReceiptImg" src="" alt="Stored Receipt" class="max-h-72 w-auto object-contain" />
+        <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 flex items-center justify-center max-h-80">
+          <img id="modalReceiptImg" src="" alt="Stored Receipt" class="max-h-80 w-auto object-contain" />
         </div>
       </div>
 
@@ -467,13 +591,13 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
             <select id="editCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="Food & Dining">🍜 Food & Dining</option>
+              <option value="Food & Mamak">🍜 Food & Mamak</option>
               <option value="Groceries">🛒 Groceries</option>
-              <option value="Transport & Grab/Petrol">🚗 Transport & Grab/Petrol</option>
+              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Utilities & Bills">⚡ Utilities & Bills</option>
               <option value="Shopping">🛍️ Shopping</option>
-              <option value="Business/Client Entertainment">💼 Business / Client Entertainment</option>
-              <option value="Health">🩺 Health & Pharmacy</option>
+              <option value="Health & Wellness">🩺 Health & Wellness</option>
+              <option value="Entertainment">🎬 Entertainment</option>
               <option value="Other">📦 Other</option>
             </select>
           </div>
@@ -484,7 +608,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Items / Notes</label>
           <input type="text" id="editNotes" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
@@ -492,17 +616,17 @@
         <div id="deleteConfirmBar" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
           <span class="text-xs font-semibold text-rose-800">Delete this expense permanently?</span>
           <div class="flex gap-2">
-            <button type="button" onclick="toggleDeleteConfirm(false)" class="px-2.5 py-1 rounded-lg bg-white text-xs font-semibold text-slate-600 border border-slate-200">Cancel</button>
-            <button type="button" onclick="confirmDeleteExpense()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-semibold text-white">Yes, Delete</button>
+            <button type="button" onclick="toggleDeleteConfirm(false)" class="px-2.5 py-1 rounded-lg bg-white text-xs font-semibold text-slate-600 border border-slate-200 cursor-pointer">Cancel</button>
+            <button type="button" onclick="confirmDeleteExpense()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs font-semibold text-white cursor-pointer">Yes, Delete</button>
           </div>
         </div>
 
         <div class="pt-2 flex items-center justify-between gap-3">
-          <button type="button" onclick="toggleDeleteConfirm(true)" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs flex items-center gap-1.5 transition-colors">
+          <button type="button" onclick="toggleDeleteConfirm(true)" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer">
             <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
           </button>
 
-          <button type="submit" id="updateExpenseBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+          <button type="submit" id="updateExpenseBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors cursor-pointer">
             Update Entry
           </button>
         </div>
@@ -510,41 +634,109 @@
     </div>
   </div>
 
-  <!-- Firebase & Application Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- Standalone Client-Side Persistence & Gemini AI Logic -->
+  <script>
+    // ==================== 1. PERMANENT STORAGE KEYS & CONSTANTS ====================
+    const DB_NAME = 'RinggitSnapDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'expenses';
 
-    // ==================== 1. STATE & CONSTANTS ====================
+    const LS_BUDGET_KEY = 'ringgitsnap_budget_myr';
+    const LS_API_KEY = 'ringgitsnap_gemini_api_key';
+
     const CATEGORIES = {
-      "Food & Dining": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
+      "Food & Mamak": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
       "Groceries": { icon: "🛒", color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700" },
-      "Transport & Grab/Petrol": { icon: "🚗", color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700" },
+      "Transport & Petrol": { icon: "🚗", color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700" },
       "Utilities & Bills": { icon: "⚡", color: "#8b5cf6", bg: "bg-violet-50", text: "text-violet-700" },
       "Shopping": { icon: "🛍️", color: "#ec4899", bg: "bg-pink-50", text: "text-pink-700" },
-      "Business/Client Entertainment": { icon: "💼", color: "#0f172a", bg: "bg-slate-100", text: "text-slate-800" },
-      "Health": { icon: "🩺", color: "#ef4444", bg: "bg-rose-50", text: "text-rose-700" },
+      "Health & Wellness": { icon: "🩺", color: "#ef4444", bg: "bg-rose-50", text: "text-rose-700" },
+      "Entertainment": { icon: "🎬", color: "#06b6d4", bg: "bg-cyan-50", text: "text-cyan-700" },
       "Other": { icon: "📦", color: "#64748b", bg: "bg-slate-100", text: "text-slate-600" }
     };
 
     let state = {
-      user: null,
+      db: null,
       expenses: [],
-      monthlyBudget: 3500,
+      monthlyBudget: Number(localStorage.getItem(LS_BUDGET_KEY)) || 3500,
+      apiKey: (localStorage.getItem(LS_API_KEY) || '').trim(),
       selectedMonth: getTodayYYYYMM(),
-      currentReceiptBase64: null, // Compressed JPEG data URL for display/storage
-      currentAiRawBase64: null,   // Base64 string without prefix for Gemini API
+      currentReceiptBase64: null,
+      currentAiRawBase64: null,
       isScanning: false,
       activeTab: 'capture'
     };
 
-    // Firebase references
-    let db = null;
-    let auth = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kl-ringgitsnap-app';
+    // ==================== 2. INDEXEDDB ENGINE (PERMANENT CLIENT STORAGE) ====================
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-    // ==================== 2. INITIALIZATION ====================
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            store.createIndex('date', 'date', { unique: false });
+            store.createIndex('category', 'category', { unique: false });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          state.db = event.target.result;
+          resolve(state.db);
+        };
+
+        request.onerror = (event) => {
+          console.error('IndexedDB error:', event.target.error);
+          reject(event.target.error);
+        };
+      });
+    }
+
+    function dbGetAllExpenses() {
+      return new Promise((resolve, reject) => {
+        if (!state.db) return resolve([]);
+        const tx = state.db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const items = req.result || [];
+          items.sort((a, b) => {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+          resolve(items);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPutExpense(expenseObj) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(expenseObj);
+        req.onsuccess = () => resolve(expenseObj);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteExpense(id) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function reloadExpensesFromDB() {
+      state.expenses = await dbGetAllExpenses();
+      refreshAllViews();
+    }
+
+    // ==================== 3. DATE & MONTH NAVIGATION ====================
     function getTodayYYYYMMDD() {
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
@@ -557,94 +749,172 @@
 
     function initDates() {
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
-      const monthPicker = document.getElementById('globalMonthPicker');
-      monthPicker.value = state.selectedMonth;
-      monthPicker.addEventListener('change', (e) => {
-        state.selectedMonth = e.target.value || getTodayYYYYMM();
-        refreshAllViews();
-      });
+      updateMonthHeaderUI();
     }
 
-    async function initFirebase() {
-      try {
-        if (typeof __firebase_config === 'undefined') {
-          updateSyncStatus('offline');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        // RULE 3: Authenticate BEFORE any queries
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            state.user = user;
-            updateSyncStatus('online');
-            subscribeToUserData(user.uid);
-          }
-        });
-      } catch (err) {
-        console.error("Firebase init error:", err);
-        updateSyncStatus('offline');
-        showToast("Running in offline session mode", "info");
-      }
+    function updateMonthHeaderUI() {
+      document.getElementById('headerMonthDisplay').textContent = formatPrettyMonth(state.selectedMonth);
+      document.getElementById('globalMonthPicker').value = state.selectedMonth;
     }
 
-    function updateSyncStatus(status) {
-      const el = document.getElementById('syncIndicator');
-      if (status === 'online') {
-        el.className = "inline-block w-1.5 h-1.5 rounded-full bg-emerald-500";
-        el.title = "Cloud Sync Active";
+    window.shiftMonth = (delta) => {
+      const [y, m] = state.selectedMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      const newY = d.getFullYear();
+      const newM = String(d.getMonth() + 1).padStart(2, '0');
+      state.selectedMonth = `${newY}-${newM}`;
+      updateMonthHeaderUI();
+      refreshAllViews();
+    };
+
+    // ==================== 4. API KEY & SETTINGS MANAGEMENT ====================
+    function updateAiKeyUIState() {
+      const hasKey = Boolean(state.apiKey && state.apiKey.length > 10);
+      const headerBtn = document.getElementById('headerSettingsBtn');
+      const statusDot = document.getElementById('aiStatusDot');
+      const badgeText = document.getElementById('aiHeaderBadgeText');
+      const missingCallout = document.getElementById('missingKeyCallout');
+      const capturePill = document.getElementById('captureAiPill');
+      const modalPill = document.getElementById('modalKeyStatusPill');
+
+      if (hasKey) {
+        headerBtn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100";
+        statusDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        badgeText.textContent = "AI Ready";
+        missingCallout.classList.add('hidden');
+
+        capturePill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60";
+        capturePill.innerHTML = `<i data-lucide="sparkles" class="w-3 h-3"></i> AI Ready`;
+
+        modalPill.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+        modalPill.textContent = "Key Saved";
       } else {
-        el.className = "inline-block w-1.5 h-1.5 rounded-full bg-rose-400";
-        el.title = "Offline Mode";
+        headerBtn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100";
+        statusDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        badgeText.textContent = "Setup AI Key";
+        missingCallout.classList.remove('hidden');
+
+        capturePill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60";
+        capturePill.innerHTML = `<i data-lucide="edit-3" class="w-3 h-3"></i> Manual Mode`;
+
+        modalPill.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        modalPill.textContent = "Not Set";
       }
+      lucide.createIcons();
     }
 
-    // ==================== 3. FIRESTORE REALTIME LISTENERS ====================
-    function subscribeToUserData(userId) {
-      if (!db || !userId) return;
+    window.openSettingsModal = () => {
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      document.getElementById('budgetGoalInput').value = state.monthlyBudget;
+      document.getElementById('totalStoredCountBadge').textContent = `${state.expenses.length} total ${state.expenses.length === 1 ? 'receipt' : 'receipts'}`;
+      document.getElementById('apiTestFeedback').classList.add('hidden');
+      updateAiKeyUIState();
+      document.getElementById('settingsModal').classList.remove('hidden');
+      lucide.createIcons();
+    };
 
-      // RULE 1 & 2: Strict path `/artifacts/{appId}/users/{userId}/{collectionName}` and simple collection query
-      const expensesCol = collection(db, 'artifacts', appId, 'users', userId, 'expenses');
-      onSnapshot(expensesCol, (snapshot) => {
-        const items = [];
-        snapshot.forEach((docSnap) => {
-          items.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        // Sort in JS memory: newest date first, then createdAt
-        items.sort((a, b) => {
-          if (b.date !== a.date) return b.date.localeCompare(a.date);
-          return (b.createdAt || 0) - (a.createdAt || 0);
-        });
-        state.expenses = items;
-        refreshAllViews();
-      }, (error) => {
-        console.error("Expenses snapshot error:", error);
-      });
+    window.closeSettingsModal = () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    };
 
-      // Settings / Budget Goal listener
-      const settingsDoc = doc(db, 'artifacts', appId, 'users', userId, 'settings', 'budget');
-      onSnapshot(settingsDoc, (docSnap) => {
-        if (docSnap.exists() && docSnap.data().monthlyLimit) {
-          state.monthlyBudget = Number(docSnap.data().monthlyLimit);
-          refreshAllViews();
+    window.toggleApiKeyVisibility = () => {
+      const inp = document.getElementById('apiKeyInput');
+      const icon = document.getElementById('apiKeyEyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        inp.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    };
+
+    window.saveApiKeySetting = () => {
+      const rawKey = document.getElementById('apiKeyInput').value.trim();
+      state.apiKey = rawKey;
+      if (rawKey) {
+        localStorage.setItem(LS_API_KEY, rawKey);
+        showToast("Gemini API key saved on your device!", "success");
+      } else {
+        localStorage.removeItem(LS_API_KEY);
+        showToast("API key cleared.", "info");
+      }
+      updateAiKeyUIState();
+    };
+
+    window.testGeminiApiKey = async () => {
+      const keyToTest = document.getElementById('apiKeyInput').value.trim();
+      const feedbackEl = document.getElementById('apiTestFeedback');
+      const testBtn = document.getElementById('testApiKeyBtn');
+
+      if (!keyToTest) {
+        feedbackEl.className = "text-xs p-2.5 rounded-xl font-medium bg-amber-50 text-amber-800 border border-amber-200";
+        feedbackEl.textContent = "Please paste your API key first before testing.";
+        feedbackEl.classList.remove('hidden');
+        return;
+      }
+
+      testBtn.disabled = true;
+      testBtn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Testing...</span>`;
+      lucide.createIcons();
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: "Reply with OK" }] }],
+            generationConfig: { maxOutputTokens: 5 }
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data?.candidates?.[0]) {
+          // Automatically save valid key
+          state.apiKey = keyToTest;
+          localStorage.setItem(LS_API_KEY, keyToTest);
+          updateAiKeyUIState();
+
+          feedbackEl.className = "text-xs p-2.5 rounded-xl font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          feedbackEl.textContent = "Success! Key verified & saved. Ready to scan receipts.";
+        } else {
+          const errMsg = data?.error?.message || `HTTP ${res.status} — Invalid or restricted key.`;
+          feedbackEl.className = "text-xs p-2.5 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
+          feedbackEl.textContent = `Key Error: ${errMsg}`;
         }
-      }, (error) => {
-        console.error("Settings snapshot error:", error);
-      });
-    }
+      } catch (err) {
+        feedbackEl.className = "text-xs p-2.5 rounded-xl font-medium bg-rose-50 text-rose-800 border border-rose-200";
+        feedbackEl.textContent = "Network error while testing key. Check your internet connection.";
+      } finally {
+        feedbackEl.classList.remove('hidden');
+        testBtn.disabled = false;
+        testBtn.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i><span>Test Key</span>`;
+        lucide.createIcons();
+      }
+    };
 
-    // ==================== 4. IMAGE COMPRESSION & GEMINI AI EXTRACTION ====================
+    window.saveBudgetGoal = () => {
+      const val = parseFloat(document.getElementById('budgetGoalInput').value);
+      if (isNaN(val) || val <= 0) {
+        showToast("Please enter a valid budget in RM.", "error");
+        return;
+      }
+      state.monthlyBudget = val;
+      localStorage.setItem(LS_BUDGET_KEY, String(val));
+      refreshAllViews();
+      showToast(`Monthly budget updated to RM ${formatCurrency(val)}`, "success");
+    };
+
+    // ==================== 5. CAMERA / UPLOAD & GEMINI 2.5 FLASH OCR ====================
     window.triggerCamera = () => document.getElementById('receiptFileInput').click();
     window.triggerGallery = () => document.getElementById('receiptGalleryInput').click();
+
+    window.quickSnapFromNav = () => {
+      switchTab('capture');
+      triggerCamera();
+    };
 
     document.getElementById('receiptFileInput').addEventListener('change', handleFileSelected);
     document.getElementById('receiptGalleryInput').addEventListener('change', handleFileSelected);
@@ -652,25 +922,36 @@
     async function handleFileSelected(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-
-      // Reset file inputs so selecting the same file again still triggers change
       e.target.value = '';
 
       try {
-        // Compress image to max 900px width/height so it's crisp for Gemini OCR and lightweight (<180KB) for Firestore
-        const compressedDataUrl = await compressImage(file, 900, 0.78);
+        // Compress image cleanly via HTML5 Canvas (max width/height 1024px, JPEG quality 0.75)
+        const compressedDataUrl = await compressImage(file, 1024, 0.75);
         state.currentReceiptBase64 = compressedDataUrl;
         state.currentAiRawBase64 = compressedDataUrl.split(',')[1];
 
-        // Show thumbnail preview
         document.getElementById('receiptThumbnailImg').src = compressedDataUrl;
         document.getElementById('receiptPreviewWrapper').classList.remove('hidden');
 
-        // Run Gemini Vision Analysis
+        if (!state.apiKey) {
+          // Friendly prompt when API key is not configured yet
+          const statusBanner = document.getElementById('aiStatusBanner');
+          const statusSub = document.getElementById('aiStatusSubtext');
+          document.getElementById('scanningBeam').classList.add('hidden');
+          document.getElementById('retryAiBtn').classList.add('hidden');
+          document.getElementById('setupKeyFromScanBtn').classList.remove('hidden');
+
+          statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-amber-700";
+          statusBanner.innerHTML = `<i data-lucide="key-round" class="w-4 h-4"></i><span>Photo attached (AI key not set)</span>`;
+          statusSub.textContent = "Add your free Gemini API key in Settings to auto-fill, or type the amount and merchant below.";
+          lucide.createIcons();
+          return;
+        }
+
         await analyzeReceiptWithGemini(state.currentAiRawBase64);
       } catch (err) {
         console.error("Image processing error:", err);
-        showToast("Could not process image. Try another photo.", "error");
+        showToast("Could not process image. Please try another photo.", "error");
       }
     }
 
@@ -706,6 +987,10 @@
     }
 
     window.reanalyzeCurrentImage = async () => {
+      if (!state.apiKey) {
+        openSettingsModal();
+        return;
+      }
       if (state.currentAiRawBase64) {
         await analyzeReceiptWithGemini(state.currentAiRawBase64);
       }
@@ -726,22 +1011,24 @@
       const statusBanner = document.getElementById('aiStatusBanner');
       const statusSub = document.getElementById('aiStatusSubtext');
       const retryBtn = document.getElementById('retryAiBtn');
+      const setupBtn = document.getElementById('setupKeyFromScanBtn');
 
       beam.classList.remove('hidden');
       retryBtn.classList.add('hidden');
+      setupBtn.classList.add('hidden');
       statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-emerald-700";
-      statusBanner.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Extracting receipt details...</span>`;
-      statusSub.textContent = "Scanning merchant, MYR total, SST, and date...";
+      statusBanner.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Reading receipt with Gemini AI...</span>`;
+      statusSub.textContent = "Extracting merchant, date, MYR amount, SST, and items...";
       lucide.createIcons();
 
-      const prompt = `You are a Malaysian receipt parser tailored for Kuala Lumpur personal finance.
-Analyze this receipt image and extract the following details accurately:
-1. merchant: Clean merchant/shop name (e.g., "Jaya Grocer", "Village Park Restaurant", "Petronas", "Grab", "99 Speedmart", "Uniqlo").
-2. date: Date of purchase in YYYY-MM-DD format. Note that Malaysian receipts often use DD/MM/YYYY or DD-MM-YY. Convert accurately to YYYY-MM-DD. If unreadable or missing, use "${getTodayYYYYMMDD()}".
-3. totalAmount: Final payable total amount in MYR/RM as a number (e.g., 45.90). Ignore rounding adjustments unless part of final total.
-4. taxAmount: Total SST / Service Tax / GST amount in RM as a number if visible on the receipt, otherwise 0.
-5. category: Pick the single best match from: "Food & Dining", "Groceries", "Transport & Grab/Petrol", "Utilities & Bills", "Shopping", "Business/Client Entertainment", "Health", "Other".
-6. summaryNote: A very brief 3-6 word summary of items bought (e.g., "Nasi lemak & teh tarik" or "RON95 petrol").`;
+      const prompt = `You are a Malaysian receipt parser tailored for personal finance in Kuala Lumpur.
+Analyze this receipt image and extract the following fields accurately:
+1. merchant: Clean shop/restaurant/merchant name (e.g., "Jaya Grocer", "Village Park Restaurant", "Petronas", "Grab", "99 Speedmart", "TNG eWallet").
+2. date: Date of purchase in YYYY-MM-DD format. Malaysian receipts commonly use DD/MM/YYYY or DD-MM-YY; convert accurately to YYYY-MM-DD. If unclear, use "${getTodayYYYYMMDD()}".
+3. amount: Final payable total amount in MYR/RM as a number (e.g., 45.90).
+4. tax: Total SST / Service Tax / GST amount in MYR/RM as a number if shown on the receipt, else 0.
+5. category: Pick the single best match from: "Food & Mamak", "Groceries", "Transport & Petrol", "Utilities & Bills", "Shopping", "Health & Wellness", "Entertainment", "Other".
+6. items: A concise 3-7 word summary of what was bought (e.g., "Nasi lemak, teh tarik" or "RON95 petrol").`;
 
       const payload = {
         contents: [
@@ -765,75 +1052,73 @@ Analyze this receipt image and extract the following details accurately:
             properties: {
               merchant: { type: "STRING" },
               date: { type: "STRING" },
-              totalAmount: { type: "NUMBER" },
-              taxAmount: { type: "NUMBER" },
+              amount: { type: "NUMBER" },
+              tax: { type: "NUMBER" },
               category: { type: "STRING" },
-              summaryNote: { type: "STRING" }
+              items: { type: "STRING" }
             },
-            required: ["merchant", "date", "totalAmount", "taxAmount", "category"]
+            required: ["merchant", "date", "amount", "tax", "category", "items"]
           }
         }
       };
 
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
 
-      // Exponential backoff retry wrapper
       let resultData = null;
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const json = await response.json();
+      let errorDetail = "";
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await response.json();
+        if (!response.ok) {
+          errorDetail = json?.error?.message || `HTTP ${response.status}`;
+        } else {
           const textPart = json?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (textPart) {
             resultData = JSON.parse(textPart);
-            break;
-          }
-        } catch (err) {
-          if (attempt < delays.length) {
-            await new Promise(res => setTimeout(res, delays[attempt]));
           }
         }
+      } catch (err) {
+        errorDetail = "Network error connecting to Gemini API.";
       }
 
       state.isScanning = false;
       beam.classList.add('hidden');
 
       if (resultData) {
-        // Populate form fields
         if (resultData.merchant) document.getElementById('inputMerchant').value = resultData.merchant;
-        if (resultData.totalAmount > 0) document.getElementById('inputAmount').value = Number(resultData.totalAmount).toFixed(2);
-        if (resultData.taxAmount >= 0) document.getElementById('inputTax').value = resultData.taxAmount > 0 ? Number(resultData.taxAmount).toFixed(2) : '';
+        if (resultData.amount > 0) document.getElementById('inputAmount').value = Number(resultData.amount).toFixed(2);
+        if (resultData.tax >= 0) document.getElementById('inputTax').value = resultData.tax > 0 ? Number(resultData.tax).toFixed(2) : '';
         if (resultData.date && /^\d{4}-\d{2}-\d{2}$/.test(resultData.date)) {
           document.getElementById('inputDate').value = resultData.date;
         }
         if (resultData.category && CATEGORIES[resultData.category]) {
           document.getElementById('inputCategory').value = resultData.category;
         }
-        if (resultData.summaryNote) {
-          document.getElementById('inputNotes').value = resultData.summaryNote;
+        if (resultData.items) {
+          document.getElementById('inputNotes').value = resultData.items;
         }
 
         statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-emerald-700";
         statusBanner.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Receipt extracted!</span>`;
-        statusSub.textContent = "Verify the auto-filled fields below and tap Save Expense.";
-        showToast("Receipt details extracted!", "success");
-      } else {
-        statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-amber-700";
-        statusBanner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i><span>Could not auto-read receipt</span>`;
-        statusSub.textContent = "Please fill in the details manually below or retry scanning.";
+        statusSub.textContent = "Review the auto-filled fields below and tap Save Expense.";
         retryBtn.classList.remove('hidden');
+        showToast("Receipt extracted successfully!", "success");
+      } else {
+        statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-rose-700";
+        statusBanner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i><span>AI could not extract receipt</span>`;
+        statusSub.textContent = errorDetail ? `Reason: ${errorDetail}` : "Please enter details manually below or retry.";
+        retryBtn.classList.remove('hidden');
+        setupBtn.classList.remove('hidden');
       }
       lucide.createIcons();
     }
 
-    // ==================== 5. CRUD OPERATIONS ====================
+    // ==================== 6. EXPENSE CRUD OPERATIONS ====================
     window.handleSaveExpense = async (e) => {
       e.preventDefault();
       const amount = parseFloat(document.getElementById('inputAmount').value);
@@ -850,10 +1135,9 @@ Analyze this receipt image and extract the following details accurately:
 
       const saveBtn = document.getElementById('saveExpenseBtn');
       saveBtn.disabled = true;
-      saveBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Saving...</span>`;
-      lucide.createIcons();
 
       const newExpense = {
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         merchant,
         amount: Number(amount.toFixed(2)),
         tax: Number(tax.toFixed(2)),
@@ -865,29 +1149,17 @@ Analyze this receipt image and extract the following details accurately:
       };
 
       try {
-        if (db && state.user) {
-          const colRef = collection(db, 'artifacts', appId, 'users', state.user.uid, 'expenses');
-          await addDoc(colRef, newExpense);
-        } else {
-          // Fallback in-memory
-          newExpense.id = 'local_' + Date.now();
-          state.expenses.unshift(newExpense);
-          refreshAllViews();
-        }
-
-        // Sync selected month to the expense's month so user sees immediate feedback
+        await dbPutExpense(newExpense);
         state.selectedMonth = date.slice(0, 7);
-        document.getElementById('globalMonthPicker').value = state.selectedMonth;
-
+        updateMonthHeaderUI();
+        await reloadExpensesFromDB();
         resetForm();
         showToast(`Saved RM ${amount.toFixed(2)} at ${merchant}`, "success");
       } catch (err) {
         console.error("Save error:", err);
-        showToast("Failed to save expense. Please try again.", "error");
+        showToast("Failed to save to device storage.", "error");
       } finally {
         saveBtn.disabled = false;
-        saveBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span>Save Expense</span>`;
-        lucide.createIcons();
       }
     };
 
@@ -895,35 +1167,6 @@ Analyze this receipt image and extract the following details accurately:
       document.getElementById('expenseForm').reset();
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
       clearReceiptImage();
-    };
-
-    // Budget Goal Modal
-    window.openBudgetModal = () => {
-      document.getElementById('budgetGoalInput').value = state.monthlyBudget;
-      document.getElementById('budgetModal').classList.remove('hidden');
-    };
-    window.closeBudgetModal = () => {
-      document.getElementById('budgetModal').classList.add('hidden');
-    };
-    window.saveBudgetGoal = async () => {
-      const val = parseFloat(document.getElementById('budgetGoalInput').value);
-      if (isNaN(val) || val <= 0) {
-        showToast("Enter a valid budget in RM", "error");
-        return;
-      }
-      state.monthlyBudget = val;
-      closeBudgetModal();
-      refreshAllViews();
-
-      try {
-        if (db && state.user) {
-          const settingsDoc = doc(db, 'artifacts', appId, 'users', state.user.uid, 'settings', 'budget');
-          await setDoc(settingsDoc, { monthlyLimit: val, updatedAt: Date.now() }, { merge: true });
-        }
-        showToast(`Monthly goal updated to RM ${formatCurrency(val)}`, "success");
-      } catch (err) {
-        console.error("Error saving budget:", err);
-      }
     };
 
     // Detail / Edit Modal
@@ -935,7 +1178,7 @@ Analyze this receipt image and extract the following details accurately:
       document.getElementById('editAmount').value = exp.amount;
       document.getElementById('editTax').value = exp.tax || '';
       document.getElementById('editMerchant').value = exp.merchant;
-      document.getElementById('editCategory').value = exp.category;
+      document.getElementById('editCategory').value = CATEGORIES[exp.category] ? exp.category : 'Other';
       document.getElementById('editDate').value = exp.date;
       document.getElementById('editNotes').value = exp.notes || '';
 
@@ -967,7 +1210,11 @@ Analyze this receipt image and extract the following details accurately:
     window.handleUpdateExpense = async (e) => {
       e.preventDefault();
       const id = document.getElementById('editExpenseId').value;
+      const existing = state.expenses.find(x => x.id === id);
+      if (!existing) return;
+
       const updated = {
+        ...existing,
         amount: Number(parseFloat(document.getElementById('editAmount').value).toFixed(2)),
         tax: Number((parseFloat(document.getElementById('editTax').value) || 0).toFixed(2)),
         merchant: document.getElementById('editMerchant').value.trim(),
@@ -977,14 +1224,8 @@ Analyze this receipt image and extract the following details accurately:
       };
 
       try {
-        if (db && state.user && !id.startsWith('local_')) {
-          const docRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'expenses', id);
-          await updateDoc(docRef, updated);
-        } else {
-          const idx = state.expenses.findIndex(x => x.id === id);
-          if (idx > -1) state.expenses[idx] = { ...state.expenses[idx], ...updated };
-          refreshAllViews();
-        }
+        await dbPutExpense(updated);
+        await reloadExpensesFromDB();
         closeDetailModal();
         showToast("Expense updated", "success");
       } catch (err) {
@@ -996,13 +1237,8 @@ Analyze this receipt image and extract the following details accurately:
     window.confirmDeleteExpense = async () => {
       const id = document.getElementById('editExpenseId').value;
       try {
-        if (db && state.user && !id.startsWith('local_')) {
-          const docRef = doc(db, 'artifacts', appId, 'users', state.user.uid, 'expenses', id);
-          await deleteDoc(docRef);
-        } else {
-          state.expenses = state.expenses.filter(x => x.id !== id);
-          refreshAllViews();
-        }
+        await dbDeleteExpense(id);
+        await reloadExpensesFromDB();
         closeDetailModal();
         showToast("Expense deleted", "info");
       } catch (err) {
@@ -1011,7 +1247,7 @@ Analyze this receipt image and extract the following details accurately:
       }
     };
 
-    // ==================== 6. RENDERING & ANALYTICS ====================
+    // ==================== 7. RENDERING & ANALYTICS ====================
     function getFilteredMonthExpenses() {
       return state.expenses.filter(exp => exp.date && exp.date.startsWith(state.selectedMonth));
     }
@@ -1095,7 +1331,7 @@ Analyze this receipt image and extract the following details accurately:
         bar.className = "h-full rounded-full bg-emerald-500 transition-all duration-500";
       }
 
-      // Remaining & Daily Allowance Calculation
+      // Remaining & Safe Daily Allowance
       const remEl = document.getElementById('dashRemaining');
       if (remaining >= 0) {
         remEl.textContent = `RM ${formatCurrency(remaining)}`;
@@ -1105,7 +1341,6 @@ Analyze this receipt image and extract the following details accurately:
         remEl.className = "text-base font-bold text-rose-600 mt-0.5";
       }
 
-      // Calculate days left in selected month
       const [selY, selM] = state.selectedMonth.split('-').map(Number);
       const daysInMonth = new Date(selY, selM, 0).getDate();
       const todayStr = getTodayYYYYMMDD();
@@ -1133,7 +1368,7 @@ Analyze this receipt image and extract the following details accurately:
         breakdownContainer.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
             <p class="text-sm font-medium text-slate-600">No expenses for ${formatPrettyMonth(state.selectedMonth)}</p>
-            <p class="text-xs text-slate-400 mt-1">Switch to Capture to snap a receipt or log spending.</p>
+            <p class="text-xs text-slate-400 mt-1">Tap Capture to snap a receipt or log spending.</p>
           </div>
         `;
         return;
@@ -1141,7 +1376,8 @@ Analyze this receipt image and extract the following details accurately:
 
       const totalsByCat = {};
       monthExpenses.forEach(exp => {
-        totalsByCat[exp.category] = (totalsByCat[exp.category] || 0) + Number(exp.amount || 0);
+        const catKey = CATEGORIES[exp.category] ? exp.category : 'Other';
+        totalsByCat[catKey] = (totalsByCat[catKey] || 0) + Number(exp.amount || 0);
       });
 
       const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
@@ -1237,7 +1473,7 @@ Analyze this receipt image and extract the following details accurately:
       lucide.createIcons();
     };
 
-    // ==================== 7. CSV EXPORT & NAVIGATION ====================
+    // ==================== 8. CSV EXPORT & FULL JSON BACKUP / RESTORE ====================
     window.exportToCSV = () => {
       const list = getFilteredMonthExpenses();
       if (list.length === 0) {
@@ -1245,7 +1481,7 @@ Analyze this receipt image and extract the following details accurately:
         return;
       }
 
-      const headers = ["Date", "Merchant", "Category", "Amount (MYR)", "SST/Tax (MYR)", "Notes", "Has Receipt"];
+      const headers = ["Date", "Merchant", "Category", "Amount (MYR)", "SST/Tax (MYR)", "Items/Notes", "Has Receipt"];
       const rows = list.map(exp => [
         exp.date,
         `"${(exp.merchant || '').replace(/"/g, '""')}"`,
@@ -1256,40 +1492,99 @@ Analyze this receipt image and extract the following details accurately:
         exp.receiptImage ? "Yes" : "No"
       ]);
 
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `KL_Expenses_${state.selectedMonth}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
+      const csvString = [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      triggerFileDownload(blob, `RinggitSnap_${state.selectedMonth}.csv`);
       showToast(`Exported ${list.length} records to CSV`, "success");
     };
 
+    window.exportFullBackupJSON = async () => {
+      const allExpenses = await dbGetAllExpenses();
+      const backupPayload = {
+        app: "RinggitSnap",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        settings: {
+          monthlyBudgetMyr: state.monthlyBudget
+        },
+        expenses: allExpenses
+      };
+
+      const jsonStr = JSON.stringify(backupPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      triggerFileDownload(blob, `RinggitSnap_Backup_${getTodayYYYYMMDD()}.json`);
+      showToast(`Exported full backup (${allExpenses.length} receipts)`, "success");
+    };
+
+    window.handleImportBackupJSON = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      e.target.value = '';
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+
+        if (!parsed || !Array.isArray(parsed.expenses)) {
+          showToast("Invalid RinggitSnap backup file.", "error");
+          return;
+        }
+
+        // Restore budget if present
+        if (parsed.settings && parsed.settings.monthlyBudgetMyr > 0) {
+          state.monthlyBudget = Number(parsed.settings.monthlyBudgetMyr);
+          localStorage.setItem(LS_BUDGET_KEY, String(state.monthlyBudget));
+        }
+
+        // Upsert every expense into IndexedDB
+        let restoredCount = 0;
+        for (const item of parsed.expenses) {
+          if (item && item.id && item.merchant && item.date) {
+            await dbPutExpense(item);
+            restoredCount++;
+          }
+        }
+
+        await reloadExpensesFromDB();
+        document.getElementById('totalStoredCountBadge').textContent = `${state.expenses.length} total receipts`;
+        showToast(`Restored ${restoredCount} receipts successfully!`, "success");
+      } catch (err) {
+        console.error("Restore error:", err);
+        showToast("Could not read JSON backup file.", "error");
+      }
+    };
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ==================== 9. NAVIGATION & UTILITIES ====================
     window.switchTab = (tabName) => {
       state.activeTab = tabName;
 
-      // Toggle views
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
-      // Update Desktop Nav
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
-          btn.className = "nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm";
+          btn.className = "nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm";
         } else {
-          btn.className = "nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+          btn.className = "nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
         }
       });
 
-      // Update Mobile Bottom Nav
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
-          btn.className = "mobile-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-emerald-600 font-semibold";
+          btn.className = "mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-emerald-600 font-semibold";
         } else {
-          btn.className = "mobile-nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl text-slate-400 font-medium";
+          btn.className = "mobile-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-400 font-medium";
         }
       });
 
@@ -1297,7 +1592,6 @@ Analyze this receipt image and extract the following details accurately:
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // ==================== 8. UTILITIES ====================
     let toastTimeout = null;
     function showToast(msg, type = "success") {
       const container = document.getElementById('toastContainer');
@@ -1334,12 +1628,18 @@ Analyze this receipt image and extract the following details accurately:
       }[m]));
     }
 
-    // Boot App
-    window.addEventListener('DOMContentLoaded', () => {
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', async () => {
       initDates();
+      updateAiKeyUIState();
       lucide.createIcons();
-      refreshAllViews();
-      initFirebase();
+      try {
+        await openDatabase();
+        await reloadExpensesFromDB();
+      } catch (err) {
+        console.error("Failed to open IndexedDB:", err);
+        showToast("Storage initialization warning", "error");
+      }
     });
   </script>
 </body>
