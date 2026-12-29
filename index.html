@@ -84,42 +84,42 @@
       <!-- Desktop/Tablet Top Nav -->
       <nav class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl">
         <button onclick="switchTab('capture')" data-tab="capture" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">
-          Capture
-        </button>
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-          Dashboard
-        </button>
-        <button onclick="switchTab('history')" data-tab="history" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-          History
-        </button>
-      </nav>
-
-      <!-- Settings & AI Status Button -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openSettingsModal()" id="headerSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
-          <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="aiHeaderBadgeText">Setup AI Key</span>
-          <i data-lucide="settings" class="w-3.5 h-3.5 ml-0.5 opacity-80"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Global Month Selector Strip -->
+    <!-- Global Month & Period Selector Strip -->
     <div class="bg-slate-50/90 border-t border-slate-200/60">
-      <div class="max-w-2xl mx-auto px-4 py-2 flex items-center justify-between">
-        <button type="button" onclick="shiftMonth(-1)" aria-label="Previous month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
-          <i data-lucide="chevron-left" class="w-4 h-4"></i>
-        </button>
+      <div class="max-w-2xl mx-auto px-4 py-2 space-y-2">
+        <!-- Month Stepper Row -->
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="shiftMonth(-1)" aria-label="Previous month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
 
-        <div class="flex items-center gap-2">
-          <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span id="headerMonthDisplay" class="text-xs font-bold text-slate-800 tracking-wide">December 2026</span>
-          <input type="month" id="globalMonthPicker" class="sr-only" />
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span id="headerMonthDisplay" class="text-xs font-bold text-slate-800 tracking-wide">December 2026</span>
+            <span id="customMonthTag" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600">Custom</span>
+            <input type="month" id="globalMonthPicker" class="sr-only" />
+          </div>
+
+          <button type="button" onclick="shiftMonth(1)" aria-label="Next month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
         </div>
 
-        <button type="button" onclick="shiftMonth(1)" aria-label="Next month" class="w-8 h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition-all cursor-pointer">
-          <i data-lucide="chevron-right" class="w-4 h-4"></i>
-        </button>
+        <!-- Quick Period Switch Pills (This Month | Last Month | All Time) -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/70 border border-slate-200/80">
+          <button type="button" onclick="setPeriodMode('THIS_MONTH')" data-period="THIS_MONTH"
+            class="period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all bg-white text-emerald-700 shadow-2xs cursor-pointer">
+            This Month
+          </button>
+          <button type="button" onclick="setPeriodMode('LAST_MONTH')" data-period="LAST_MONTH"
+            class="period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+            Last Month
+          </button>
+          <button type="button" onclick="setPeriodMode('ALL_TIME')" data-period="ALL_TIME"
+            class="period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+            All Time
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -366,15 +366,15 @@
           <div id="budgetProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
         </div>
 
-        <!-- Stats Row: Remaining & Daily Safe-to-Spend -->
+        <!-- Stats Row: Remaining & Daily Safe-to-Spend (or All-Time Stats) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
           <div class="bg-slate-50 rounded-2xl p-3">
-            <div class="text-[11px] font-medium text-slate-500">Remaining Budget</div>
+            <div id="dashStat1Label" class="text-[11px] font-medium text-slate-500">Remaining Budget</div>
             <div id="dashRemaining" class="text-base font-bold text-emerald-600 mt-0.5">RM 3,500.00</div>
           </div>
 
           <div class="bg-slate-50 rounded-2xl p-3">
-            <div class="text-[11px] font-medium text-slate-500">Safe Daily Spend</div>
+            <div id="dashStat2Label" class="text-[11px] font-medium text-slate-500">Safe Daily Spend</div>
             <div id="dashDailyAllowance" class="text-base font-bold text-slate-900 mt-0.5">RM 0.00/day</div>
           </div>
 
@@ -492,14 +492,14 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <!-- Search input -->
-          <div class="relative sm:col-span-7">
+          <div class="relative sm:col-span-5">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Search merchant or items..."
               class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
           <!-- Category Filter -->
-          <div class="sm:col-span-5">
+          <div class="sm:col-span-4">
             <select id="historyCategoryFilter" onchange="renderHistory()"
               class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">All Categories</option>
@@ -512,6 +512,26 @@
               <option value="Entertainment">🎬 Entertainment</option>
               <option value="Other">📦 Other</option>
             </select>
+          </div>
+
+          <!-- Sort Selector -->
+          <div class="sm:col-span-3">
+            <select id="historySortSelect" onchange="renderHistory()" aria-label="Sort expenses"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="NEWEST">Newest First</option>
+              <option value="OLDEST">Oldest First</option>
+              <option value="HIGHEST">Highest RM</option>
+              <option value="LOWEST">Lowest RM</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filtered Ledger Summary Strip -->
+        <div id="vaultSummaryStrip" class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="vaultFilteredCountText" class="font-semibold text-slate-600">0 receipts</span>
+          <div class="flex items-center gap-3">
+            <span class="text-slate-500">Paid: <strong id="vaultSubtotalPaid" class="text-slate-900">RM 0.00</strong></span>
+            <span class="text-slate-500">Your Net: <strong id="vaultSubtotalNet" class="text-emerald-700">RM 0.00</strong></span>
           </div>
         </div>
       </div>
@@ -780,6 +800,7 @@
       monthlyBudget: Number(localStorage.getItem(LS_BUDGET_KEY)) || 3500,
       apiKey: (localStorage.getItem(LS_API_KEY) || '').trim(),
       selectedMonth: getTodayYYYYMM(),
+      periodMode: 'THIS_MONTH', // 'THIS_MONTH' | 'LAST_MONTH' | 'ALL_TIME' | 'CUSTOM_MONTH'
       historyGroupFilter: 'ALL',
       currentReceiptBase64: null,
       currentAiRawBase64: null,
@@ -1023,22 +1044,79 @@
       return getTodayYYYYMMDD().slice(0, 7);
     }
 
+    function getOffsetYYYYMM(deltaMonths) {
+      const [y, m] = getTodayYYYYMM().split('-').map(Number);
+      const d = new Date(y, m - 1 + deltaMonths, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function syncPeriodModeFromSelectedMonth() {
+      if (state.periodMode === 'ALL_TIME') return;
+      const thisMonth = getTodayYYYYMM();
+      const lastMonth = getOffsetYYYYMM(-1);
+      if (state.selectedMonth === thisMonth) {
+        state.periodMode = 'THIS_MONTH';
+      } else if (state.selectedMonth === lastMonth) {
+        state.periodMode = 'LAST_MONTH';
+      } else {
+        state.periodMode = 'CUSTOM_MONTH';
+      }
+    }
+
     function initDates() {
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
+      state.selectedMonth = getTodayYYYYMM();
+      state.periodMode = 'THIS_MONTH';
       updateMonthHeaderUI();
     }
 
     function updateMonthHeaderUI() {
-      document.getElementById('headerMonthDisplay').textContent = formatPrettyMonth(state.selectedMonth);
-      document.getElementById('globalMonthPicker').value = state.selectedMonth;
+      const headerDisplay = document.getElementById('headerMonthDisplay');
+      const customTag = document.getElementById('customMonthTag');
+
+      if (state.periodMode === 'ALL_TIME') {
+        headerDisplay.textContent = 'All-Time Overall';
+        customTag.classList.add('hidden');
+      } else {
+        headerDisplay.textContent = formatPrettyMonth(state.selectedMonth);
+        document.getElementById('globalMonthPicker').value = state.selectedMonth;
+        if (state.periodMode === 'CUSTOM_MONTH') {
+          customTag.classList.remove('hidden');
+        } else {
+          customTag.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.period-pill-btn').forEach(btn => {
+        const isActive = btn.dataset.period === state.periodMode;
+        btn.className = isActive
+          ? "period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all bg-white text-emerald-700 shadow-2xs cursor-pointer"
+          : "period-pill-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
+      });
     }
 
+    window.setPeriodMode = (mode) => {
+      state.periodMode = mode;
+      if (mode === 'THIS_MONTH') {
+        state.selectedMonth = getTodayYYYYMM();
+      } else if (mode === 'LAST_MONTH') {
+        state.selectedMonth = getOffsetYYYYMM(-1);
+      }
+      updateMonthHeaderUI();
+      refreshAllViews();
+    };
+
     window.shiftMonth = (delta) => {
+      if (state.periodMode === 'ALL_TIME') {
+        state.selectedMonth = getTodayYYYYMM();
+      }
       const [y, m] = state.selectedMonth.split('-').map(Number);
       const d = new Date(y, m - 1 + delta, 1);
       const newY = d.getFullYear();
       const newM = String(d.getMonth() + 1).padStart(2, '0');
       state.selectedMonth = `${newY}-${newM}`;
+      state.periodMode = 'CUSTOM_MONTH';
+      syncPeriodModeFromSelectedMonth();
       updateMonthHeaderUI();
       refreshAllViews();
     };
@@ -1430,6 +1508,10 @@ Analyze this receipt image and extract the following fields accurately:
       try {
         await dbPutExpense(newExpense);
         state.selectedMonth = date.slice(0, 7);
+        if (state.periodMode !== 'ALL_TIME') {
+          state.periodMode = 'CUSTOM_MONTH';
+          syncPeriodModeFromSelectedMonth();
+        }
         updateMonthHeaderUI();
         await reloadExpensesFromDB();
         resetForm();
@@ -1530,8 +1612,16 @@ Analyze this receipt image and extract the following fields accurately:
     };
 
     // ==================== 7. RENDERING & ANALYTICS ====================
-    function getFilteredMonthExpenses() {
+    function getActivePeriodExpenses() {
+      if (state.periodMode === 'ALL_TIME') {
+        return [...state.expenses];
+      }
       return state.expenses.filter(exp => exp.date && exp.date.startsWith(state.selectedMonth));
+    }
+
+    function getActivePeriodLabel() {
+      if (state.periodMode === 'ALL_TIME') return 'All Time';
+      return formatPrettyMonth(state.selectedMonth);
     }
 
     function formatCurrency(num) {
@@ -1597,7 +1687,10 @@ Analyze this receipt image and extract the following fields accurately:
     }
 
     function renderDashboard() {
-      const monthExpenses = getFilteredMonthExpenses();
+      const periodExpenses = getActivePeriodExpenses();
+      const isAllTime = state.periodMode === 'ALL_TIME';
+      const periodLabel = getActivePeriodLabel();
+
       let grossCashPaid = 0;
       let netPersonalSpent = 0;
       let totalTax = 0;
@@ -1606,13 +1699,17 @@ Analyze this receipt image and extract the following fields accurately:
       let broFromBroWife = 0;
       let wifeFromBroWife = 0;
       let sharedCount = 0;
+      const activeMonthsSet = new Set();
 
-      monthExpenses.forEach(item => {
+      periodExpenses.forEach(item => {
         const amt = Number(item.amount || 0);
         const split = calculateExpenseSplit(amt, item.spendingGroup);
         grossCashPaid += amt;
         netPersonalSpent += split.yourShare;
         totalTax += Number(item.tax || 0);
+        if (item.date && item.date.length >= 7) {
+          activeMonthsSet.add(item.date.slice(0, 7));
+        }
 
         if (split.group === 'Family (Bro)') {
           broFromBroOnly += split.broClaim;
@@ -1627,18 +1724,21 @@ Analyze this receipt image and extract the following fields accurately:
       const totalBroClaim = Number((broFromBroOnly + broFromBroWife).toFixed(2));
       const totalWifeClaim = Number(wifeFromBroWife.toFixed(2));
 
-      const budget = state.monthlyBudget || 3500;
-      const remaining = budget - netPersonalSpent;
-      const pct = Math.min(100, Math.round((netPersonalSpent / budget) * 100));
+      const monthlyGoal = state.monthlyBudget || 3500;
+      const activeMonthCount = Math.max(1, activeMonthsSet.size);
+      const effectiveBudget = isAllTime ? monthlyGoal * activeMonthCount : monthlyGoal;
+      const remaining = effectiveBudget - netPersonalSpent;
+      const pct = Math.min(100, Math.round((netPersonalSpent / effectiveBudget) * 100));
 
-      const prettyMonth = formatPrettyMonth(state.selectedMonth);
-      document.getElementById('dashMonthLabel').textContent = `${prettyMonth} Budget`;
-      document.getElementById('claimsMonthLabel').textContent = prettyMonth;
+      document.getElementById('dashMonthLabel').textContent = isAllTime
+        ? `All-Time Overall (${activeMonthsSet.size} ${activeMonthsSet.size === 1 ? 'Month' : 'Months'})`
+        : `${periodLabel} Budget`;
+      document.getElementById('claimsMonthLabel').textContent = isAllTime ? 'all time' : periodLabel;
       document.getElementById('dashTotalSpent').textContent = `RM ${formatCurrency(netPersonalSpent)}`;
       document.getElementById('dashGrossCashOutflow').textContent = `Total cash paid out of pocket: RM ${formatCurrency(grossCashPaid)}`;
-      document.getElementById('dashBudgetGoalLabel').textContent = `RM ${Number(budget).toLocaleString('en-MY')}`;
+      document.getElementById('dashBudgetGoalLabel').textContent = `RM ${Number(monthlyGoal).toLocaleString('en-MY')}/mo`;
       document.getElementById('dashTotalTax').textContent = `RM ${formatCurrency(totalTax)}`;
-      document.getElementById('dashTxCountBadge').textContent = `${monthExpenses.length} ${monthExpenses.length === 1 ? 'entry' : 'entries'}`;
+      document.getElementById('dashTxCountBadge').textContent = `${periodExpenses.length} ${periodExpenses.length === 1 ? 'entry' : 'entries'}`;
 
       // Claims Card Update
       document.getElementById('claimsReceiptCountBadge').textContent = `${sharedCount} shared`;
@@ -1658,51 +1758,71 @@ Analyze this receipt image and extract the following fields accurately:
         bar.className = "h-full rounded-full bg-emerald-500 transition-all duration-500";
       }
 
-      // Remaining & Safe Daily Allowance
+      // Stat 1 & Stat 2 labels + values adapt cleanly between Single Month and All Time
+      const stat1Label = document.getElementById('dashStat1Label');
+      const stat2Label = document.getElementById('dashStat2Label');
       const remEl = document.getElementById('dashRemaining');
-      if (remaining >= 0) {
-        remEl.textContent = `RM ${formatCurrency(remaining)}`;
-        remEl.className = "text-base font-bold text-emerald-600 mt-0.5";
-      } else {
-        remEl.textContent = `-RM ${formatCurrency(Math.abs(remaining))}`;
-        remEl.className = "text-base font-bold text-rose-600 mt-0.5";
-      }
-
-      const [selY, selM] = state.selectedMonth.split('-').map(Number);
-      const daysInMonth = new Date(selY, selM, 0).getDate();
-      const todayStr = getTodayYYYYMMDD();
-      let daysRemaining = daysInMonth;
-
-      if (state.selectedMonth === getTodayYYYYMM()) {
-        const currentDay = Number(todayStr.split('-')[2]);
-        daysRemaining = Math.max(1, daysInMonth - currentDay + 1);
-      } else if (state.selectedMonth < getTodayYYYYMM()) {
-        daysRemaining = 0;
-      }
-
       const dailySafeEl = document.getElementById('dashDailyAllowance');
-      if (daysRemaining === 0) {
-        dailySafeEl.textContent = "Month ended";
-      } else if (remaining <= 0) {
-        dailySafeEl.textContent = "RM 0.00/day";
+
+      if (isAllTime) {
+        stat1Label.textContent = `Cumulative Net (${activeMonthsSet.size} mo)`;
+        if (remaining >= 0) {
+          remEl.textContent = `RM ${formatCurrency(remaining)} left`;
+          remEl.className = "text-base font-bold text-emerald-600 mt-0.5";
+        } else {
+          remEl.textContent = `-RM ${formatCurrency(Math.abs(remaining))}`;
+          remEl.className = "text-base font-bold text-rose-600 mt-0.5";
+        }
+
+        stat2Label.textContent = "Avg Monthly Net";
+        const avgMonthly = activeMonthsSet.size > 0 ? netPersonalSpent / activeMonthsSet.size : 0;
+        dailySafeEl.textContent = `RM ${formatCurrency(avgMonthly)}/mo`;
       } else {
-        dailySafeEl.textContent = `RM ${formatCurrency(remaining / daysRemaining)}/day`;
+        stat1Label.textContent = "Remaining Budget";
+        if (remaining >= 0) {
+          remEl.textContent = `RM ${formatCurrency(remaining)}`;
+          remEl.className = "text-base font-bold text-emerald-600 mt-0.5";
+        } else {
+          remEl.textContent = `-RM ${formatCurrency(Math.abs(remaining))}`;
+          remEl.className = "text-base font-bold text-rose-600 mt-0.5";
+        }
+
+        stat2Label.textContent = "Safe Daily Spend";
+        const [selY, selM] = state.selectedMonth.split('-').map(Number);
+        const daysInMonth = new Date(selY, selM, 0).getDate();
+        const todayStr = getTodayYYYYMMDD();
+        let daysRemaining = daysInMonth;
+
+        if (state.selectedMonth === getTodayYYYYMM()) {
+          const currentDay = Number(todayStr.split('-')[2]);
+          daysRemaining = Math.max(1, daysInMonth - currentDay + 1);
+        } else if (state.selectedMonth < getTodayYYYYMM()) {
+          daysRemaining = 0;
+        }
+
+        if (daysRemaining === 0) {
+          dailySafeEl.textContent = "Month ended";
+        } else if (remaining <= 0) {
+          dailySafeEl.textContent = "RM 0.00/day";
+        } else {
+          dailySafeEl.textContent = `RM ${formatCurrency(remaining / daysRemaining)}/day`;
+        }
       }
 
       // Category Breakdown (Using Your Net Personal Cost)
       const breakdownContainer = document.getElementById('categoryBreakdownList');
-      if (monthExpenses.length === 0) {
+      if (periodExpenses.length === 0) {
         breakdownContainer.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-            <p class="text-sm font-medium text-slate-600">No expenses for ${prettyMonth}</p>
-            <p class="text-xs text-slate-400 mt-1">Tap Capture to snap a receipt or log spending.</p>
+            <p class="text-sm font-medium text-slate-600">No expenses for ${periodLabel}</p>
+            <p class="text-xs text-slate-400 mt-1">Tap Entry to snap a receipt or log spending.</p>
           </div>
         `;
         return;
       }
 
       const totalsByCat = {};
-      monthExpenses.forEach(exp => {
+      periodExpenses.forEach(exp => {
         const catKey = CATEGORIES[exp.category] ? exp.category : 'Other';
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
         totalsByCat[catKey] = (totalsByCat[catKey] || 0) + split.yourShare;
@@ -1735,10 +1855,10 @@ Analyze this receipt image and extract the following fields accurately:
 
     // ==================== 7B. WHATSAPP SETTLEMENT SUMMARY COPY ====================
     window.copySettlementSummary = async (person) => {
-      const monthExpenses = getFilteredMonthExpenses();
-      const prettyMonth = formatPrettyMonth(state.selectedMonth);
+      const periodExpenses = getActivePeriodExpenses();
+      const periodLabel = getActivePeriodLabel();
 
-      const relevant = monthExpenses.filter(exp => {
+      const relevant = periodExpenses.filter(exp => {
         const g = normalizeGroup(exp.spendingGroup);
         if (person === 'Bro') return g === 'Family (Bro)' || g === 'Family (Bro & Wife)';
         if (person === 'Wife') return g === 'Family (Bro & Wife)';
@@ -1746,7 +1866,7 @@ Analyze this receipt image and extract the following fields accurately:
       });
 
       if (relevant.length === 0) {
-        showToast(`No shared receipts for ${person} in ${prettyMonth}.`, "info");
+        showToast(`No shared receipts for ${person} in ${periodLabel}.`, "info");
         return;
       }
 
@@ -1763,8 +1883,8 @@ Analyze this receipt image and extract the following fields accurately:
       });
 
       const header = person === 'Bro'
-        ? `*Family Shared Expenses (${prettyMonth}) — Brother's Share*`
-        : `*Family Shared Expenses (${prettyMonth}) — Wife's Share*`;
+        ? `*Family Shared Expenses (${periodLabel}) — Brother's Share*`
+        : `*Family Shared Expenses (${periodLabel}) — Wife's Share*`;
 
       const summaryText = [
         header,
@@ -1809,8 +1929,9 @@ Analyze this receipt image and extract the following fields accurately:
       const container = document.getElementById('expenseLedgerList');
       const query = document.getElementById('historySearchInput').value.toLowerCase().trim();
       const catFilter = document.getElementById('historyCategoryFilter').value;
+      const sortMode = document.getElementById('historySortSelect').value;
 
-      let list = getFilteredMonthExpenses();
+      let list = getActivePeriodExpenses();
 
       if (state.historyGroupFilter !== 'ALL') {
         list = list.filter(exp => normalizeGroup(exp.spendingGroup) === state.historyGroupFilter);
@@ -1825,6 +1946,35 @@ Analyze this receipt image and extract the following fields accurately:
         );
       }
 
+      // Apply selected sort order
+      list.sort((a, b) => {
+        if (sortMode === 'OLDEST') {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        }
+        if (sortMode === 'HIGHEST') {
+          return Number(b.amount || 0) - Number(a.amount || 0);
+        }
+        if (sortMode === 'LOWEST') {
+          return Number(a.amount || 0) - Number(b.amount || 0);
+        }
+        // Default: NEWEST
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      // Update Filtered Vault Summary Strip
+      let subtotalPaid = 0;
+      let subtotalNet = 0;
+      list.forEach(exp => {
+        const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        subtotalPaid += split.total;
+        subtotalNet += split.yourShare;
+      });
+      document.getElementById('vaultFilteredCountText').textContent = `${list.length} ${list.length === 1 ? 'receipt' : 'receipts'} (${getActivePeriodLabel()})`;
+      document.getElementById('vaultSubtotalPaid').textContent = `RM ${formatCurrency(subtotalPaid)}`;
+      document.getElementById('vaultSubtotalNet').textContent = `RM ${formatCurrency(subtotalNet)}`;
+
       if (list.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-3xl p-8 text-center border border-slate-200/80">
@@ -1832,7 +1982,7 @@ Analyze this receipt image and extract the following fields accurately:
               <i data-lucide="receipt" class="w-6 h-6"></i>
             </div>
             <h4 class="text-sm font-bold text-slate-800">No matching receipts</h4>
-            <p class="text-xs text-slate-500 mt-1">Try changing your spending group, category filter, or selected month.</p>
+            <p class="text-xs text-slate-500 mt-1">Try switching between This Month, Last Month, or All Time above.</p>
           </div>
         `;
         lucide.createIcons();
@@ -1890,9 +2040,9 @@ Analyze this receipt image and extract the following fields accurately:
 
     // ==================== 8. CSV EXPORT & FULL JSON BACKUP / RESTORE ====================
     window.exportToCSV = () => {
-      const list = getFilteredMonthExpenses();
+      const list = getActivePeriodExpenses();
       if (list.length === 0) {
-        showToast("No expenses in this month to export.", "info");
+        showToast("No expenses in this period to export.", "info");
         return;
       }
 
@@ -1926,9 +2076,10 @@ Analyze this receipt image and extract the following fields accurately:
         ];
       });
 
+      const fileSuffix = state.periodMode === 'ALL_TIME' ? 'AllTime' : state.selectedMonth;
       const csvString = [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
       const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-      triggerFileDownload(blob, `RinggitSnap_${state.selectedMonth}.csv`);
+      triggerFileDownload(blob, `RinggitSnap_${fileSuffix}.csv`);
       showToast(`Exported ${list.length} records to CSV`, "success");
     };
 
