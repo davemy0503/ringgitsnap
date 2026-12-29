@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RinggitSnap — Personal Receipt & Expense Tracker</title>
+  <title>RinggitSnap – Personal Receipt & Expense Tracker</title>
   <meta name="theme-color" content="#059669" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="manifest" href="manifest.json" />
@@ -240,7 +240,7 @@
             <label for="inputAmount" class="block text-xs font-semibold text-slate-700 mb-1.5">Total Amount (RM) *</label>
             <div class="relative">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">RM</span>
-              <input type="number" id="inputAmount" step="0.01" min="0.01" required placeholder="0.00"
+              <input type="number" id="inputAmount" step="0.01" min="0.01" required placeholder="0.00" oninput="updateLiveSplitPreview()"
                 class="w-full pl-11 pr-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-lg font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" />
             </div>
           </div>
@@ -252,6 +252,31 @@
               <input type="number" id="inputTax" step="0.01" min="0" placeholder="0.00"
                 class="w-full pl-9 pr-3 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
             </div>
+          </div>
+        </div>
+
+        <!-- Spending Group 3-Way Segmented Toggle -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Spending Group *</label>
+          <input type="hidden" id="inputSpendingGroup" value="Personal" />
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80" id="entryGroupSelector">
+            <button type="button" onclick="selectEntryGroup('Personal')" data-group="Personal"
+              class="entry-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer">
+              Personal
+            </button>
+            <button type="button" onclick="selectEntryGroup('Family (Bro)')" data-group="Family (Bro)"
+              class="entry-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+              Family (Bro)
+            </button>
+            <button type="button" onclick="selectEntryGroup('Family (Bro & Wife)')" data-group="Family (Bro & Wife)"
+              class="entry-group-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer">
+              Family (Bro & Wife)
+            </button>
+          </div>
+
+          <!-- Live Split Preview Box -->
+          <div id="liveSplitPreviewBox" class="hidden mt-2 p-3 rounded-xl bg-blue-50/90 border border-blue-200/80 text-xs text-blue-900 space-y-1">
+            <!-- Populated dynamically by updateLiveSplitPreview() -->
           </div>
         </div>
 
@@ -325,11 +350,12 @@
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400" id="dashMonthLabel">December 2026 Budget</span>
             <div class="flex items-baseline gap-2 mt-1">
               <h2 class="text-3xl font-extrabold tracking-tight text-slate-900" id="dashTotalSpent">RM 0.00</h2>
-              <span class="text-xs font-medium text-slate-500">spent</span>
+              <span class="text-xs font-medium text-slate-500">your net cost</span>
             </div>
+            <p class="text-[11px] text-slate-500 mt-1" id="dashGrossCashOutflow">Total cash paid out of pocket: RM 0.00</p>
           </div>
 
-          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span>Goal: <strong id="dashBudgetGoalLabel">RM 3,500</strong></span>
           </button>
@@ -343,7 +369,7 @@
         <!-- Stats Row: Remaining & Daily Safe-to-Spend -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
           <div class="bg-slate-50 rounded-2xl p-3">
-            <div class="text-[11px] font-medium text-slate-500">Remaining</div>
+            <div class="text-[11px] font-medium text-slate-500">Remaining Budget</div>
             <div id="dashRemaining" class="text-base font-bold text-emerald-600 mt-0.5">RM 3,500.00</div>
           </div>
 
@@ -359,12 +385,61 @@
         </div>
       </div>
 
+      <!-- Monthly Family Claims & Settlement Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Family Claims & Settlement</h3>
+            <p class="text-xs text-slate-500">Rounded-up shares to claim for <span id="claimsMonthLabel" class="font-semibold text-slate-700">this month</span></p>
+          </div>
+          <span id="claimsReceiptCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60">0 shared</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Claim from Brother Box -->
+          <div class="rounded-2xl p-4 bg-blue-50/70 border border-blue-200/80 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-blue-900">Claim from Brother</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">50% + 1/3 ↑</span>
+              </div>
+              <div id="dashBroTotalClaim" class="text-2xl font-extrabold text-blue-700 mt-1">RM 0.00</div>
+              <p id="dashBroBreakdownText" class="text-[11px] text-blue-800/80 mt-1">
+                Bro (50%): RM 0.00 • Bro & Wife (1/3): RM 0.00
+              </p>
+            </div>
+            <button type="button" onclick="copySettlementSummary('Bro')" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Summary for Bro</span>
+            </button>
+          </div>
+
+          <!-- Claim from Wife Box -->
+          <div class="rounded-2xl p-4 bg-purple-50/70 border border-purple-200/80 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-900">Claim from Wife</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">1/3 ↑</span>
+              </div>
+              <div id="dashWifeTotalClaim" class="text-2xl font-extrabold text-purple-700 mt-1">RM 0.00</div>
+              <p id="dashWifeBreakdownText" class="text-[11px] text-purple-800/80 mt-1">
+                From Family (Bro & Wife) 3-way split
+              </p>
+            </div>
+            <button type="button" onclick="copySettlementSummary('Wife')" class="w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Summary for Wife</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Category Breakdown Card -->
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Spending by Category</h3>
-            <p class="text-xs text-slate-500">Where your Ringgit went this month</p>
+            <h3 class="text-base font-bold text-slate-900">Personal Spending by Category</h3>
+            <p class="text-xs text-slate-500">Your net cost per category this month</p>
           </div>
           <span id="dashTxCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 receipts</span>
         </div>
@@ -393,6 +468,26 @@
               <span>Backup JSON</span>
             </button>
           </div>
+        </div>
+
+        <!-- Spending Group Quick Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="historyGroupFilterPills">
+          <button type="button" onclick="setHistoryGroupFilter('ALL')" data-filter-group="ALL"
+            class="hist-group-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition-colors cursor-pointer">
+            All
+          </button>
+          <button type="button" onclick="setHistoryGroupFilter('Personal')" data-filter-group="Personal"
+            class="hist-group-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer">
+            Personal
+          </button>
+          <button type="button" onclick="setHistoryGroupFilter('Family (Bro)')" data-filter-group="Family (Bro)"
+            class="hist-group-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer">
+            Family (Bro)
+          </button>
+          <button type="button" onclick="setHistoryGroupFilter('Family (Bro & Wife)')" data-filter-group="Family (Bro & Wife)"
+            class="hist-group-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer">
+            Family (Bro & Wife)
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -576,13 +671,34 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (RM)</label>
-            <input type="number" id="editAmount" step="0.01" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Paid (RM)</label>
+            <input type="number" id="editAmount" step="0.01" required oninput="updateEditSplitPreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">SST / Tax (RM)</label>
             <input type="number" id="editTax" step="0.01" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
+        </div>
+
+        <!-- Edit Spending Group Selector -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Spending Group</label>
+          <input type="hidden" id="editSpendingGroup" value="Personal" />
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+            <button type="button" onclick="selectEditGroup('Personal')" data-edit-group="Personal"
+              class="edit-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer">
+              Personal
+            </button>
+            <button type="button" onclick="selectEditGroup('Family (Bro)')" data-edit-group="Family (Bro)"
+              class="edit-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+              Family (Bro)
+            </button>
+            <button type="button" onclick="selectEditGroup('Family (Bro & Wife)')" data-edit-group="Family (Bro & Wife)"
+              class="edit-group-btn py-2 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer">
+              Family (Bro & Wife)
+            </button>
+          </div>
+          <div id="editSplitPreviewBox" class="hidden mt-2 p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80 text-[11px] text-blue-900"></div>
         </div>
 
         <div>
@@ -664,10 +780,167 @@
       monthlyBudget: Number(localStorage.getItem(LS_BUDGET_KEY)) || 3500,
       apiKey: (localStorage.getItem(LS_API_KEY) || '').trim(),
       selectedMonth: getTodayYYYYMM(),
+      historyGroupFilter: 'ALL',
       currentReceiptBase64: null,
       currentAiRawBase64: null,
       isScanning: false,
       activeTab: 'capture'
+    };
+
+    // ==================== 1B. SPENDING GROUP SPLIT CALCULATOR ====================
+    function roundUpSen(value) {
+      return Math.ceil((Number(value || 0) - 1e-9) * 100) / 100;
+    }
+
+    function normalizeGroup(group) {
+      if (group === 'Family (Bro)' || group === 'Family (Bro & Wife)') return group;
+      return 'Personal';
+    }
+
+    function calculateExpenseSplit(amount, rawGroup) {
+      const total = Number(amount || 0);
+      const group = normalizeGroup(rawGroup);
+
+      if (group === 'Family (Bro)') {
+        const broClaim = roundUpSen(total / 2);
+        const yourShare = Number(Math.max(0, total - broClaim).toFixed(2));
+        return { group, total, yourShare, broClaim, wifeClaim: 0 };
+      }
+
+      if (group === 'Family (Bro & Wife)') {
+        const thirdRoundedUp = roundUpSen(total / 3);
+        const broClaim = thirdRoundedUp;
+        const wifeClaim = thirdRoundedUp;
+        const yourShare = Number(Math.max(0, total - broClaim - wifeClaim).toFixed(2));
+        return { group, total, yourShare, broClaim, wifeClaim };
+      }
+
+      return { group: 'Personal', total, yourShare: total, broClaim: 0, wifeClaim: 0 };
+    }
+
+    function getGroupBadgeMeta(rawGroup) {
+      const group = normalizeGroup(rawGroup);
+      if (group === 'Family (Bro)') {
+        return {
+          label: 'Family (Bro)',
+          badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80'
+        };
+      }
+      if (group === 'Family (Bro & Wife)') {
+        return {
+          label: 'Family (Bro & Wife)',
+          badgeClass: 'bg-purple-50 text-purple-700 border-purple-200/80'
+        };
+      }
+      return {
+        label: 'Personal',
+        badgeClass: 'bg-slate-100 text-slate-600 border-slate-200/80'
+      };
+    }
+
+    function renderSplitHtml(split) {
+      if (split.group === 'Family (Bro)') {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span>Your Net Cost: <strong class="text-slate-900">RM ${formatCurrency(split.yourShare)}</strong></span>
+            <span>Claim from Bro (50% ↑): <strong class="text-blue-700">RM ${formatCurrency(split.broClaim)}</strong></span>
+          </div>
+        `;
+      }
+      if (split.group === 'Family (Bro & Wife)') {
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span>Your Net: <strong class="text-slate-900">RM ${formatCurrency(split.yourShare)}</strong></span>
+            <span>Bro (1/3 ↑): <strong class="text-blue-700">RM ${formatCurrency(split.broClaim)}</strong></span>
+            <span>Wife (1/3 ↑): <strong class="text-purple-700">RM ${formatCurrency(split.wifeClaim)}</strong></span>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    window.selectEntryGroup = (groupName) => {
+      const normalized = normalizeGroup(groupName);
+      document.getElementById('inputSpendingGroup').value = normalized;
+
+      document.querySelectorAll('.entry-group-btn').forEach(btn => {
+        const isSelected = btn.dataset.group === normalized;
+        if (isSelected) {
+          if (normalized === 'Family (Bro)') {
+            btn.className = "entry-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs cursor-pointer";
+          } else if (normalized === 'Family (Bro & Wife)') {
+            btn.className = "entry-group-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-purple-600 text-white shadow-2xs leading-tight cursor-pointer";
+          } else {
+            btn.className = "entry-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer";
+          }
+        } else {
+          btn.className = btn.dataset.group === 'Family (Bro & Wife)'
+            ? "entry-group-btn py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer"
+            : "entry-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
+        }
+      });
+
+      updateLiveSplitPreview();
+    };
+
+    window.updateLiveSplitPreview = () => {
+      const group = normalizeGroup(document.getElementById('inputSpendingGroup').value);
+      const amount = parseFloat(document.getElementById('inputAmount').value) || 0;
+      const box = document.getElementById('liveSplitPreviewBox');
+
+      if (group === 'Personal') {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const split = calculateExpenseSplit(amount, group);
+      box.className = group === 'Family (Bro)'
+        ? "mt-2 p-3 rounded-xl bg-blue-50/90 border border-blue-200/80 text-xs text-blue-900"
+        : "mt-2 p-3 rounded-xl bg-purple-50/90 border border-purple-200/80 text-xs text-purple-900";
+      box.innerHTML = renderSplitHtml(split);
+      box.classList.remove('hidden');
+    };
+
+    window.selectEditGroup = (groupName) => {
+      const normalized = normalizeGroup(groupName);
+      document.getElementById('editSpendingGroup').value = normalized;
+
+      document.querySelectorAll('.edit-group-btn').forEach(btn => {
+        const isSelected = btn.dataset.editGroup === normalized;
+        if (isSelected) {
+          if (normalized === 'Family (Bro)') {
+            btn.className = "edit-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow-2xs cursor-pointer";
+          } else if (normalized === 'Family (Bro & Wife)') {
+            btn.className = "edit-group-btn py-2 px-1.5 rounded-lg text-[11px] font-bold transition-all bg-purple-600 text-white shadow-2xs leading-tight cursor-pointer";
+          } else {
+            btn.className = "edit-group-btn py-2 px-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-2xs cursor-pointer";
+          }
+        } else {
+          btn.className = btn.dataset.editGroup === 'Family (Bro & Wife)'
+            ? "edit-group-btn py-2 px-1.5 rounded-lg text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900 leading-tight cursor-pointer"
+            : "edit-group-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
+        }
+      });
+
+      updateEditSplitPreview();
+    };
+
+    window.updateEditSplitPreview = () => {
+      const group = normalizeGroup(document.getElementById('editSpendingGroup').value);
+      const amount = parseFloat(document.getElementById('editAmount').value) || 0;
+      const box = document.getElementById('editSplitPreviewBox');
+
+      if (group === 'Personal') {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const split = calculateExpenseSplit(amount, group);
+      box.className = group === 'Family (Bro)'
+        ? "mt-2 p-2.5 rounded-xl bg-blue-50/90 border border-blue-200/80 text-[11px] text-blue-900"
+        : "mt-2 p-2.5 rounded-xl bg-purple-50/90 border border-purple-200/80 text-[11px] text-purple-900";
+      box.innerHTML = renderSplitHtml(split);
+      box.classList.remove('hidden');
     };
 
     // ==================== 2. INDEXEDDB ENGINE (PERMANENT CLIENT STORAGE) ====================
@@ -1105,6 +1378,7 @@ Analyze this receipt image and extract the following fields accurately:
         if (resultData.items) {
           document.getElementById('inputNotes').value = resultData.items;
         }
+        updateLiveSplitPreview();
 
         statusBanner.className = "flex items-center gap-2 text-sm font-semibold text-emerald-700";
         statusBanner.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Receipt extracted!</span>`;
@@ -1126,6 +1400,7 @@ Analyze this receipt image and extract the following fields accurately:
       e.preventDefault();
       const amount = parseFloat(document.getElementById('inputAmount').value);
       const tax = parseFloat(document.getElementById('inputTax').value) || 0;
+      const spendingGroup = normalizeGroup(document.getElementById('inputSpendingGroup').value);
       const merchant = document.getElementById('inputMerchant').value.trim();
       const category = document.getElementById('inputCategory').value;
       const date = document.getElementById('inputDate').value;
@@ -1144,6 +1419,7 @@ Analyze this receipt image and extract the following fields accurately:
         merchant,
         amount: Number(amount.toFixed(2)),
         tax: Number(tax.toFixed(2)),
+        spendingGroup,
         category,
         date,
         notes,
@@ -1157,7 +1433,7 @@ Analyze this receipt image and extract the following fields accurately:
         updateMonthHeaderUI();
         await reloadExpensesFromDB();
         resetForm();
-        showToast(`Saved RM ${amount.toFixed(2)} at ${merchant}`, "success");
+        showToast(`Saved RM ${amount.toFixed(2)} (${spendingGroup})`, "success");
       } catch (err) {
         console.error("Save error:", err);
         showToast("Failed to save to device storage.", "error");
@@ -1169,6 +1445,7 @@ Analyze this receipt image and extract the following fields accurately:
     window.resetForm = () => {
       document.getElementById('expenseForm').reset();
       document.getElementById('inputDate').value = getTodayYYYYMMDD();
+      selectEntryGroup('Personal');
       clearReceiptImage();
     };
 
@@ -1180,6 +1457,7 @@ Analyze this receipt image and extract the following fields accurately:
       document.getElementById('editExpenseId').value = exp.id;
       document.getElementById('editAmount').value = exp.amount;
       document.getElementById('editTax').value = exp.tax || '';
+      selectEditGroup(exp.spendingGroup || 'Personal');
       document.getElementById('editMerchant').value = exp.merchant;
       document.getElementById('editCategory').value = CATEGORIES[exp.category] ? exp.category : 'Other';
       document.getElementById('editDate').value = exp.date;
@@ -1220,6 +1498,7 @@ Analyze this receipt image and extract the following fields accurately:
         ...existing,
         amount: Number(parseFloat(document.getElementById('editAmount').value).toFixed(2)),
         tax: Number((parseFloat(document.getElementById('editTax').value) || 0).toFixed(2)),
+        spendingGroup: normalizeGroup(document.getElementById('editSpendingGroup').value),
         merchant: document.getElementById('editMerchant').value.trim(),
         category: document.getElementById('editCategory').value,
         date: document.getElementById('editDate').value,
@@ -1289,6 +1568,8 @@ Analyze this receipt image and extract the following fields accurately:
 
       container.innerHTML = recent.map(exp => {
         const cat = CATEGORIES[exp.category] || CATEGORIES["Other"];
+        const groupMeta = getGroupBadgeMeta(exp.spendingGroup);
+        const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
         return `
           <div onclick="openExpenseDetail('${exp.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 -mx-2 px-2 rounded-xl transition-colors">
             <div class="flex items-center gap-3 min-w-0">
@@ -1300,10 +1581,16 @@ Analyze this receipt image and extract the following fields accurately:
                   <span>${escapeHtml(exp.merchant)}</span>
                   ${exp.receiptImage ? `<i data-lucide="paperclip" class="w-3 h-3 text-emerald-600 shrink-0"></i>` : ''}
                 </div>
-                <div class="text-[11px] text-slate-500">${formatPrettyDate(exp.date)} • ${exp.category}</div>
+                <div class="text-[11px] text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
+                  <span>${formatPrettyDate(exp.date)} • ${exp.category}</span>
+                  <span class="px-1.5 py-0.2 rounded border text-[10px] font-semibold ${groupMeta.badgeClass}">${groupMeta.label}</span>
+                </div>
               </div>
             </div>
-            <div class="text-sm font-bold text-slate-900 shrink-0">RM ${formatCurrency(exp.amount)}</div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold text-slate-900">RM ${formatCurrency(exp.amount)}</div>
+              ${split.group !== 'Personal' ? `<div class="text-[10px] font-medium text-slate-500">Your share: RM ${formatCurrency(split.yourShare)}</div>` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -1311,17 +1598,54 @@ Analyze this receipt image and extract the following fields accurately:
 
     function renderDashboard() {
       const monthExpenses = getFilteredMonthExpenses();
-      const totalSpent = monthExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-      const totalTax = monthExpenses.reduce((sum, item) => sum + Number(item.tax || 0), 0);
-      const budget = state.monthlyBudget || 3500;
-      const remaining = budget - totalSpent;
-      const pct = Math.min(100, Math.round((totalSpent / budget) * 100));
+      let grossCashPaid = 0;
+      let netPersonalSpent = 0;
+      let totalTax = 0;
 
-      document.getElementById('dashMonthLabel').textContent = `${formatPrettyMonth(state.selectedMonth)} Budget`;
-      document.getElementById('dashTotalSpent').textContent = `RM ${formatCurrency(totalSpent)}`;
+      let broFromBroOnly = 0;
+      let broFromBroWife = 0;
+      let wifeFromBroWife = 0;
+      let sharedCount = 0;
+
+      monthExpenses.forEach(item => {
+        const amt = Number(item.amount || 0);
+        const split = calculateExpenseSplit(amt, item.spendingGroup);
+        grossCashPaid += amt;
+        netPersonalSpent += split.yourShare;
+        totalTax += Number(item.tax || 0);
+
+        if (split.group === 'Family (Bro)') {
+          broFromBroOnly += split.broClaim;
+          sharedCount++;
+        } else if (split.group === 'Family (Bro & Wife)') {
+          broFromBroWife += split.broClaim;
+          wifeFromBroWife += split.wifeClaim;
+          sharedCount++;
+        }
+      });
+
+      const totalBroClaim = Number((broFromBroOnly + broFromBroWife).toFixed(2));
+      const totalWifeClaim = Number(wifeFromBroWife.toFixed(2));
+
+      const budget = state.monthlyBudget || 3500;
+      const remaining = budget - netPersonalSpent;
+      const pct = Math.min(100, Math.round((netPersonalSpent / budget) * 100));
+
+      const prettyMonth = formatPrettyMonth(state.selectedMonth);
+      document.getElementById('dashMonthLabel').textContent = `${prettyMonth} Budget`;
+      document.getElementById('claimsMonthLabel').textContent = prettyMonth;
+      document.getElementById('dashTotalSpent').textContent = `RM ${formatCurrency(netPersonalSpent)}`;
+      document.getElementById('dashGrossCashOutflow').textContent = `Total cash paid out of pocket: RM ${formatCurrency(grossCashPaid)}`;
       document.getElementById('dashBudgetGoalLabel').textContent = `RM ${Number(budget).toLocaleString('en-MY')}`;
       document.getElementById('dashTotalTax').textContent = `RM ${formatCurrency(totalTax)}`;
       document.getElementById('dashTxCountBadge').textContent = `${monthExpenses.length} ${monthExpenses.length === 1 ? 'entry' : 'entries'}`;
+
+      // Claims Card Update
+      document.getElementById('claimsReceiptCountBadge').textContent = `${sharedCount} shared`;
+      document.getElementById('dashBroTotalClaim').textContent = `RM ${formatCurrency(totalBroClaim)}`;
+      document.getElementById('dashBroBreakdownText').textContent = `Bro (50%): RM ${formatCurrency(broFromBroOnly)} • Bro & Wife (1/3): RM ${formatCurrency(broFromBroWife)}`;
+      document.getElementById('dashWifeTotalClaim').textContent = `RM ${formatCurrency(totalWifeClaim)}`;
+      document.getElementById('dashWifeBreakdownText').textContent = `From Family (Bro & Wife) 3-way split`;
 
       // Progress Bar Styling
       const bar = document.getElementById('budgetProgressBar');
@@ -1365,12 +1689,12 @@ Analyze this receipt image and extract the following fields accurately:
         dailySafeEl.textContent = `RM ${formatCurrency(remaining / daysRemaining)}/day`;
       }
 
-      // Category Breakdown
+      // Category Breakdown (Using Your Net Personal Cost)
       const breakdownContainer = document.getElementById('categoryBreakdownList');
       if (monthExpenses.length === 0) {
         breakdownContainer.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-            <p class="text-sm font-medium text-slate-600">No expenses for ${formatPrettyMonth(state.selectedMonth)}</p>
+            <p class="text-sm font-medium text-slate-600">No expenses for ${prettyMonth}</p>
             <p class="text-xs text-slate-400 mt-1">Tap Capture to snap a receipt or log spending.</p>
           </div>
         `;
@@ -1380,14 +1704,15 @@ Analyze this receipt image and extract the following fields accurately:
       const totalsByCat = {};
       monthExpenses.forEach(exp => {
         const catKey = CATEGORIES[exp.category] ? exp.category : 'Other';
-        totalsByCat[catKey] = (totalsByCat[catKey] || 0) + Number(exp.amount || 0);
+        const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        totalsByCat[catKey] = (totalsByCat[catKey] || 0) + split.yourShare;
       });
 
       const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
 
       breakdownContainer.innerHTML = sortedCats.map(([catName, catAmount]) => {
         const meta = CATEGORIES[catName] || CATEGORIES["Other"];
-        const sharePct = totalSpent > 0 ? Math.round((catAmount / totalSpent) * 100) : 0;
+        const sharePct = netPersonalSpent > 0 ? Math.round((catAmount / netPersonalSpent) * 100) : 0;
         return `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
@@ -1408,6 +1733,78 @@ Analyze this receipt image and extract the following fields accurately:
       }).join('');
     }
 
+    // ==================== 7B. WHATSAPP SETTLEMENT SUMMARY COPY ====================
+    window.copySettlementSummary = async (person) => {
+      const monthExpenses = getFilteredMonthExpenses();
+      const prettyMonth = formatPrettyMonth(state.selectedMonth);
+
+      const relevant = monthExpenses.filter(exp => {
+        const g = normalizeGroup(exp.spendingGroup);
+        if (person === 'Bro') return g === 'Family (Bro)' || g === 'Family (Bro & Wife)';
+        if (person === 'Wife') return g === 'Family (Bro & Wife)';
+        return false;
+      });
+
+      if (relevant.length === 0) {
+        showToast(`No shared receipts for ${person} in ${prettyMonth}.`, "info");
+        return;
+      }
+
+      // Sort chronologically oldest-to-newest for clean statement reading
+      const ordered = [...relevant].sort((a, b) => a.date.localeCompare(b.date));
+      let totalOwed = 0;
+
+      const lines = ordered.map((exp, idx) => {
+        const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        const shareAmt = person === 'Bro' ? split.broClaim : split.wifeClaim;
+        totalOwed += shareAmt;
+        const ratioTag = split.group === 'Family (Bro)' ? '50%' : '1/3';
+        return `${idx + 1}. ${formatPrettyDate(exp.date)} - ${exp.merchant} (Total RM ${formatCurrency(exp.amount)} | ${ratioTag}) → *RM ${formatCurrency(shareAmt)}*`;
+      });
+
+      const header = person === 'Bro'
+        ? `*Family Shared Expenses (${prettyMonth}) — Brother's Share*`
+        : `*Family Shared Expenses (${prettyMonth}) — Wife's Share*`;
+
+      const summaryText = [
+        header,
+        `--------------------------------`,
+        ...lines,
+        `--------------------------------`,
+        `*Total Claimable: RM ${formatCurrency(totalOwed)}*`
+      ].join('\n');
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(summaryText);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = summaryText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(`Copied ${person}'s WhatsApp summary (RM ${formatCurrency(totalOwed)})!`, "success");
+      } catch (err) {
+        console.error("Copy failed:", err);
+        showToast("Could not copy automatically. Please try again.", "error");
+      }
+    };
+
+    window.setHistoryGroupFilter = (groupVal) => {
+      state.historyGroupFilter = groupVal;
+      document.querySelectorAll('.hist-group-pill').forEach(btn => {
+        const active = btn.dataset.filterGroup === groupVal;
+        btn.className = active
+          ? "hist-group-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition-colors cursor-pointer"
+          : "hist-group-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer";
+      });
+      renderHistory();
+    };
+
     window.renderHistory = () => {
       const container = document.getElementById('expenseLedgerList');
       const query = document.getElementById('historySearchInput').value.toLowerCase().trim();
@@ -1415,6 +1812,9 @@ Analyze this receipt image and extract the following fields accurately:
 
       let list = getFilteredMonthExpenses();
 
+      if (state.historyGroupFilter !== 'ALL') {
+        list = list.filter(exp => normalizeGroup(exp.spendingGroup) === state.historyGroupFilter);
+      }
       if (catFilter !== 'ALL') {
         list = list.filter(exp => exp.category === catFilter);
       }
@@ -1432,7 +1832,7 @@ Analyze this receipt image and extract the following fields accurately:
               <i data-lucide="receipt" class="w-6 h-6"></i>
             </div>
             <h4 class="text-sm font-bold text-slate-800">No matching receipts</h4>
-            <p class="text-xs text-slate-500 mt-1">Try changing your search filter or selected month.</p>
+            <p class="text-xs text-slate-500 mt-1">Try changing your spending group, category filter, or selected month.</p>
           </div>
         `;
         lucide.createIcons();
@@ -1441,6 +1841,16 @@ Analyze this receipt image and extract the following fields accurately:
 
       container.innerHTML = list.map(exp => {
         const meta = CATEGORIES[exp.category] || CATEGORIES["Other"];
+        const groupMeta = getGroupBadgeMeta(exp.spendingGroup);
+        const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+
+        let claimSubline = '';
+        if (split.group === 'Family (Bro)') {
+          claimSubline = `<div class="text-[10px] font-semibold text-blue-600 mt-0.5">Bro: RM ${formatCurrency(split.broClaim)}</div>`;
+        } else if (split.group === 'Family (Bro & Wife)') {
+          claimSubline = `<div class="text-[10px] font-semibold text-purple-600 mt-0.5">Bro RM ${formatCurrency(split.broClaim)} • Wife RM ${formatCurrency(split.wifeClaim)}</div>`;
+        }
+
         return `
           <div onclick="openExpenseDetail('${exp.id}')" class="bg-white hover:bg-slate-50/90 active:scale-[0.995] rounded-2xl p-4 shadow-2xs border border-slate-200/80 flex items-center justify-between gap-3 cursor-pointer transition-all">
             <div class="flex items-center gap-3.5 min-w-0">
@@ -1448,11 +1858,12 @@ Analyze this receipt image and extract the following fields accurately:
                 ${meta.icon}
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(exp.merchant)}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${groupMeta.badgeClass} shrink-0">${groupMeta.label}</span>
                   ${exp.receiptImage ? `
                     <span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0" title="Receipt attached">
-                      <i data-lucide="image" class="w-2.5 h-2.5"></i> Receipt
+                      <i data-lucide="image" class="w-2.5 h-2.5"></i>
                     </span>
                   ` : ''}
                 </div>
@@ -1467,6 +1878,7 @@ Analyze this receipt image and extract the following fields accurately:
 
             <div class="text-right shrink-0">
               <div class="text-sm font-extrabold text-slate-900">RM ${formatCurrency(exp.amount)}</div>
+              ${claimSubline}
               ${exp.tax > 0 ? `<div class="text-[10px] text-slate-400 mt-0.5">SST RM ${formatCurrency(exp.tax)}</div>` : ''}
             </div>
           </div>
@@ -1484,16 +1896,35 @@ Analyze this receipt image and extract the following fields accurately:
         return;
       }
 
-      const headers = ["Date", "Merchant", "Category", "Amount (MYR)", "SST/Tax (MYR)", "Items/Notes", "Has Receipt"];
-      const rows = list.map(exp => [
-        exp.date,
-        `"${(exp.merchant || '').replace(/"/g, '""')}"`,
-        `"${exp.category}"`,
-        Number(exp.amount || 0).toFixed(2),
-        Number(exp.tax || 0).toFixed(2),
-        `"${(exp.notes || '').replace(/"/g, '""')}"`,
-        exp.receiptImage ? "Yes" : "No"
-      ]);
+      const headers = [
+        "Date",
+        "Merchant",
+        "Spending Group",
+        "Category",
+        "Total Paid (MYR)",
+        "Your Net Cost (MYR)",
+        "Bro Claim (MYR)",
+        "Wife Claim (MYR)",
+        "SST/Tax (MYR)",
+        "Items/Notes",
+        "Has Receipt"
+      ];
+      const rows = list.map(exp => {
+        const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
+        return [
+          exp.date,
+          `"${(exp.merchant || '').replace(/"/g, '""')}"`,
+          `"${split.group}"`,
+          `"${exp.category}"`,
+          Number(split.total).toFixed(2),
+          Number(split.yourShare).toFixed(2),
+          Number(split.broClaim).toFixed(2),
+          Number(split.wifeClaim).toFixed(2),
+          Number(exp.tax || 0).toFixed(2),
+          `"${(exp.notes || '').replace(/"/g, '""')}"`,
+          exp.receiptImage ? "Yes" : "No"
+        ];
+      });
 
       const csvString = [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
       const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
