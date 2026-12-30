@@ -287,15 +287,20 @@
             <label for="inputCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category *</label>
             <select id="inputCategory" required
               class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
-              <option value="Food & Mamak">🍜 Food & Mamak</option>
+              <option value="Breakfast">🍳 Breakfast</option>
+              <option value="Lunch">🍛 Lunch</option>
+              <option value="Dinner">🍽️ Dinner</option>
+              <option value="Coffee">☕ Coffee</option>
+              <option value="Food & Snacks">🥟 Food & Snacks</option>
               <option value="Groceries">🛒 Groceries</option>
-              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Bills & Utilities">⚡ Bills & Utilities</option>
-              <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
+              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Shopping">🛍️ Shopping</option>
-              <option value="Health & Wellness">🩺 Health & Wellness</option>
               <option value="Entertainment">🎬 Entertainment</option>
-              <option value="Other">📦 Other</option>
+              <option value="Health & Medical">🩺 Health & Medical</option>
+              <option value="Travel & Stay">✈️ Travel & Stay</option>
+              <option value="Installments & Loans">💳 Installments & Loans</option>
+              <option value="Others">📦 Others</option>
             </select>
           </div>
 
@@ -306,10 +311,10 @@
           </div>
         </div>
 
-        <!-- Optional Items / Notes -->
+        <!-- Optional Remark -->
         <div>
-          <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Items / Account / Billing Period (Optional)</label>
-          <input type="text" id="inputNotes" placeholder="e.g., Acc: 2201xxxx • Period: Nov–Dec 2026"
+          <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1.5">Remark (Optional)</label>
+          <input type="text" id="inputNotes" placeholder="e.g., Shopee, Acc: 2201xxxx, Period: Nov–Dec 2026"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all" />
         </div>
 
@@ -577,15 +582,20 @@
             <select id="historyCategoryFilter" onchange="renderHistory()"
               class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="ALL">All Categories</option>
-              <option value="Food & Mamak">🍜 Food & Mamak</option>
+              <option value="Breakfast">🍳 Breakfast</option>
+              <option value="Lunch">🍛 Lunch</option>
+              <option value="Dinner">🍽️ Dinner</option>
+              <option value="Coffee">☕ Coffee</option>
+              <option value="Food & Snacks">🥟 Food & Snacks</option>
               <option value="Groceries">🛒 Groceries</option>
-              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Bills & Utilities">⚡ Bills & Utilities</option>
-              <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
+              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Shopping">🛍️ Shopping</option>
-              <option value="Health & Wellness">🩺 Health & Wellness</option>
               <option value="Entertainment">🎬 Entertainment</option>
-              <option value="Other">📦 Other</option>
+              <option value="Health & Medical">🩺 Health & Medical</option>
+              <option value="Travel & Stay">✈️ Travel & Stay</option>
+              <option value="Installments & Loans">💳 Installments & Loans</option>
+              <option value="Others">📦 Others</option>
             </select>
           </div>
 
@@ -861,20 +871,25 @@
           <label for="recCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
           <select id="recCategory" required
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
             <option value="Bills & Utilities">⚡ Bills & Utilities</option>
-            <option value="Transport & Petrol">🚗 Transport & Petrol</option>
-            <option value="Health & Wellness">🩺 Health & Wellness</option>
+            <option value="Installments & Loans">💳 Installments & Loans</option>
             <option value="Entertainment">🎬 Entertainment</option>
-            <option value="Food & Mamak">🍜 Food & Mamak</option>
+            <option value="Transport & Petrol">🚗 Transport & Petrol</option>
+            <option value="Health & Medical">🩺 Health & Medical</option>
+            <option value="Coffee">☕ Coffee</option>
+            <option value="Breakfast">🍳 Breakfast</option>
+            <option value="Lunch">🍛 Lunch</option>
+            <option value="Dinner">🍽️ Dinner</option>
+            <option value="Food & Snacks">🥟 Food & Snacks</option>
             <option value="Groceries">🛒 Groceries</option>
             <option value="Shopping">🛍️ Shopping</option>
-            <option value="Other">📦 Other</option>
+            <option value="Travel & Stay">✈️ Travel & Stay</option>
+            <option value="Others">📦 Others</option>
           </select>
         </div>
 
         <div>
-          <label for="recNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+          <label for="recNotes" class="block text-xs font-semibold text-slate-700 mb-1">Remark (Optional)</label>
           <input type="text" id="recNotes" placeholder="e.g., Policy #12345 or Family plan"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
@@ -978,15 +993,20 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
             <select id="editCategory" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="Food & Mamak">🍜 Food & Mamak</option>
+              <option value="Breakfast">🍳 Breakfast</option>
+              <option value="Lunch">🍛 Lunch</option>
+              <option value="Dinner">🍽️ Dinner</option>
+              <option value="Coffee">☕ Coffee</option>
+              <option value="Food & Snacks">🥟 Food & Snacks</option>
               <option value="Groceries">🛒 Groceries</option>
-              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Bills & Utilities">⚡ Bills & Utilities</option>
-              <option value="Subscriptions & Insurance">🔄 Subscriptions & Insurance</option>
+              <option value="Transport & Petrol">🚗 Transport & Petrol</option>
               <option value="Shopping">🛍️ Shopping</option>
-              <option value="Health & Wellness">🩺 Health & Wellness</option>
               <option value="Entertainment">🎬 Entertainment</option>
-              <option value="Other">📦 Other</option>
+              <option value="Health & Medical">🩺 Health & Medical</option>
+              <option value="Travel & Stay">✈️ Travel & Stay</option>
+              <option value="Installments & Loans">💳 Installments & Loans</option>
+              <option value="Others">📦 Others</option>
             </select>
           </div>
           <div>
@@ -996,7 +1016,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Items / Account / Notes</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Remark (Optional)</label>
           <input type="text" id="editNotes" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
 
@@ -1042,16 +1062,23 @@
     const LEGACY_DB_NAMES = ['ringgitsnap', 'RinggitSnap', 'ExpenseTrackerDB', 'kl_receipt_tracker', 'KLReceiptDB'];
 
     const CATEGORIES = {
-      "Food & Mamak": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
+      "Breakfast": { icon: "🍳", color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700" },
+      "Lunch": { icon: "🍛", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
+      "Dinner": { icon: "🍽️", color: "#6366f1", bg: "bg-indigo-50", text: "text-indigo-700" },
+      "Coffee": { icon: "☕", color: "#92400e", bg: "bg-orange-50", text: "text-orange-800" },
+      "Food & Snacks": { icon: "🥟", color: "#f97316", bg: "bg-orange-50", text: "text-orange-700" },
       "Groceries": { icon: "🛒", color: "#3b82f6", bg: "bg-blue-50", text: "text-blue-700" },
-      "Transport & Petrol": { icon: "🚗", color: "#f59e0b", bg: "bg-amber-50", text: "text-amber-700" },
       "Bills & Utilities": { icon: "⚡", color: "#8b5cf6", bg: "bg-violet-50", text: "text-violet-700" },
-      "Utilities & Bills": { icon: "⚡", color: "#8b5cf6", bg: "bg-violet-50", text: "text-violet-700" }, // Backward compatibility
-      "Subscriptions & Insurance": { icon: "🔄", color: "#0ea5e9", bg: "bg-sky-50", text: "text-sky-700" },
+      "Transport & Petrol": { icon: "🚗", color: "#eab308", bg: "bg-yellow-50", text: "text-yellow-700" },
       "Shopping": { icon: "🛍️", color: "#ec4899", bg: "bg-pink-50", text: "text-pink-700" },
-      "Health & Wellness": { icon: "🩺", color: "#ef4444", bg: "bg-rose-50", text: "text-rose-700" },
       "Entertainment": { icon: "🎬", color: "#06b6d4", bg: "bg-cyan-50", text: "text-cyan-700" },
-      "Other": { icon: "📦", color: "#64748b", bg: "bg-slate-100", text: "text-slate-600" }
+      "Health & Medical": { icon: "🩺", color: "#ef4444", bg: "bg-rose-50", text: "text-rose-700" },
+      "Travel & Stay": { icon: "✈️", color: "#0284c7", bg: "bg-sky-50", text: "text-sky-700" },
+      "Installments & Loans": { icon: "💳", color: "#4f46e5", bg: "bg-indigo-50", text: "text-indigo-700" },
+      "Others": { icon: "📦", color: "#64748b", bg: "bg-slate-100", text: "text-slate-600" },
+      // Graceful backward-compatibility styling for any previously saved records
+      "Food & Mamak": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" },
+      "Food & Dining": { icon: "🍜", color: "#10b981", bg: "bg-emerald-50", text: "text-emerald-700" }
     };
 
     let state = {
@@ -1088,7 +1115,10 @@
 
     function normalizeCategory(cat) {
       if (cat === 'Utilities & Bills') return 'Bills & Utilities';
-      return CATEGORIES[cat] ? cat : 'Other';
+      if (cat === 'Health & Wellness') return 'Health & Medical';
+      if (cat === 'Subscriptions & Insurance') return 'Installments & Loans';
+      if (cat === 'Other') return 'Others';
+      return CATEGORIES[cat] ? cat : 'Others';
     }
 
     function calculateExpenseSplit(amount, rawGroup) {
@@ -2135,12 +2165,20 @@
 
       const prompt = `You are a Malaysian receipt and utility bill parser tailored for personal finance in Kuala Lumpur.
 Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} and extract the following fields accurately:
-1. merchant: Clean provider/shop/restaurant name (e.g., "Tenaga Nasional Berhad (TNB)", "Air Selangor", "Unifi", "Time Internet", "Maxis", "CelcomDigi", "Indah Water", "Jaya Grocer", "Village Park Restaurant", "Petronas", "Grab").
+1. merchant: Clean provider/shop/restaurant name (e.g., "Tenaga Nasional Berhad (TNB)", "Air Selangor", "Unifi", "Time Internet", "Maxis", "CelcomDigi", "ZUS Coffee", "Starbucks", "Gigi Coffee", "Jaya Grocer", "Village Park Restaurant", "Petronas", "Grab").
 2. date: Statement/Bill date or purchase date in YYYY-MM-DD format. Malaysian bills commonly use DD/MM/YYYY or DD MMM YYYY; convert accurately to YYYY-MM-DD. If unclear, use "${getTodayYYYYMMDD()}".
 3. amount: For utility/telco bills, extract the **Total Amount Due** (Jumlah Perlu Dibayar / Total Payable including rounding and taxes) as a number in MYR (e.g., 148.55). For retail receipts, extract the final total payable in MYR.
 4. tax: Total SST / Service Tax / KWTBB / GST amount in MYR as a number if shown, else 0.
-5. category: Pick the single best match from: "Food & Mamak", "Groceries", "Transport & Petrol", "Bills & Utilities", "Subscriptions & Insurance", "Shopping", "Health & Wellness", "Entertainment", "Other". (For electricity, water, sewerage, internet, mobile postpaid bills, always pick "Bills & Utilities").
-6. notes: For utility bills, include account number and billing period if visible (e.g., "Acc: 2201xxxx • Period: Nov–Dec 2026"). For retail receipts, a concise 3-7 word summary of items bought.`;
+5. category: Pick the single best match from: "Breakfast", "Lunch", "Dinner", "Coffee", "Food & Snacks", "Groceries", "Bills & Utilities", "Transport & Petrol", "Shopping", "Entertainment", "Health & Medical", "Travel & Stay", "Installments & Loans", "Others".
+   - Classification rules:
+     * "Coffee": Specialty coffee shops or drinks (ZUS Coffee, Starbucks, Gigi Coffee, Kenangan Coffee, Luckin, kopi/latte/americano).
+     * "Breakfast": Morning meals (before 11:30 AM) or typical breakfast items (roti canai, nasi lemak, kaya toast, half-boiled eggs).
+     * "Lunch": Midday meals (11:30 AM – 4:30 PM) such as mixed rice, noodles, chicken rice, lunch sets.
+     * "Dinner": Evening/night meals (after 5:30 PM) such as mamak supper, restaurant dinner, hotpot, BBQ.
+     * "Food & Snacks": Snacks, street food, pastries, egg tarts, banana fritters (pisang goreng), kuih, bakery items, bubble tea, ice cream, desserts, or food when time is unclear.
+     * "Bills & Utilities": Electricity, water, sewerage, internet, mobile postpaid bills.
+     * "Installments & Loans": Car loans, phone installments, insurance premiums, recurring subscriptions.
+6. notes: For utility bills, include account number and billing period if visible (e.g., "Acc: 2201xxxx • Period: Nov–Dec 2026"). For retail/food receipts, a concise 3-7 word summary of items bought.`;
 
       const payload = {
         contents: [
@@ -2423,7 +2461,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
         document.getElementById('recId').value = '';
         document.getElementById('recDay').value = Number(getTodayYYYYMMDD().split('-')[2]);
         selectRecGroup('Personal');
-        document.getElementById('recCategory').value = 'Subscriptions & Insurance';
+        document.getElementById('recCategory').value = 'Installments & Loans';
         syncRow.classList.add('hidden');
       }
 
@@ -2650,7 +2688,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
       }
 
       container.innerHTML = recent.map(exp => {
-        const cat = CATEGORIES[normalizeCategory(exp.category)] || CATEGORIES["Other"];
+        const cat = CATEGORIES[normalizeCategory(exp.category)] || CATEGORIES["Others"];
         const groupMeta = getGroupBadgeMeta(exp.spendingGroup);
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
         const isPdf = exp.attachmentType === 'application/pdf';
@@ -2839,7 +2877,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
       const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
 
       breakdownContainer.innerHTML = sortedCats.map(([catName, catAmount]) => {
-        const meta = CATEGORIES[catName] || CATEGORIES["Other"];
+        const meta = CATEGORIES[catName] || CATEGORIES["Others"];
         const sharePct = netPersonalSpent > 0 ? Math.round((catAmount / netPersonalSpent) * 100) : 0;
         return `
           <div class="space-y-1.5">
@@ -2995,7 +3033,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
 
       container.innerHTML = list.map(exp => {
         const catName = normalizeCategory(exp.category);
-        const meta = CATEGORIES[catName] || CATEGORIES["Other"];
+        const meta = CATEGORIES[catName] || CATEGORIES["Others"];
         const groupMeta = getGroupBadgeMeta(exp.spendingGroup);
         const split = calculateExpenseSplit(exp.amount, exp.spendingGroup);
         const isPdf = exp.attachmentType === 'application/pdf';
@@ -3075,7 +3113,7 @@ Analyze this ${isPdf ? 'PDF utility/telco/billing statement' : 'receipt image'} 
         "Wife Claim (MYR)",
         "SST/Tax (MYR)",
         "Recurring",
-        "Items/Notes",
+        "Remark",
         "Attachment"
       ];
       const rows = list.map(exp => {
